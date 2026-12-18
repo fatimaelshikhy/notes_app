@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../cubits/notes_cubit/notes_cubit.dart';
-import 'custom_app_bar.dart';
 import 'notes_list_view.dart';
+import 'notes_search_field.dart';
 
 class NotesViewBody extends StatefulWidget {
   const NotesViewBody({super.key});
@@ -28,10 +28,19 @@ class _NotesViewBodyState extends State<NotesViewBody> {
           SizedBox(
             height: 50,
           ),
-          CustomAppBar(
-            title: 'Notes',
-            icon: Icons.search,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Notes',
+              style: TextStyle(
+                fontSize: 28,
+              ),
+            ),
           ),
+          SizedBox(
+            height: 16,
+          ),
+          NotesSearchField(),
           Expanded(
             child: NotesListView(),
           ),

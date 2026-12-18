@@ -12,8 +12,17 @@ class NotesListView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<NotesCubit, NotesState>(
       builder: (context, state) {
-        List<NoteModel> notes = 
-            BlocProvider.of<NotesCubit>(context).notes ?? [];
+        final notesCubit = BlocProvider.of<NotesCubit>(context);
+        final List<NoteModel> allNotes = notesCubit.notes ?? [];
+        final List<NoteModel> notes = notesCubit.filteredNotes;
+
+        if (allNotes.isEmpty) {
+          return const Center(child: Text('No notes yet'));
+        }
+        if (notes.isEmpty) {
+          return const Center(child: Text('No notes found'));
+        }
+
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: ListView.builder(
