@@ -5,6 +5,7 @@ import 'package:notes_app/cubits/tasks_cubit/tasks_cubit.dart';
 import 'package:notes_app/helpers/text_direction.dart';
 import 'package:notes_app/models/task_model.dart';
 import 'package:notes_app/views/widgets/confirm_dialog.dart';
+import 'package:notes_app/views/widgets/reminder_button.dart';
 import 'package:notes_app/views/widgets/sub_task_field.dart';
 
 /// Opens the sheet to edit [task], or to add a new task if it is null.
@@ -36,6 +37,7 @@ class _TaskSheetState extends State<TaskSheet> {
 
   // A copy of the subtasks. The task itself changes only when we save.
   late final List<SubTaskRow> rows;
+  DateTime? reminder;
 
   String? errorMessage;
   bool isSaving = false;
@@ -50,6 +52,8 @@ class _TaskSheetState extends State<TaskSheet> {
 
   bool get hasChanges {
     final task = widget.task;
+    // A new task has no saved reminder, so any reminder is a change.
+    if (reminder != task?.reminder) return true;
     if (task == null) return !isEmpty;
 
     final newRows = filledRows;
@@ -67,6 +71,7 @@ class _TaskSheetState extends State<TaskSheet> {
     super.initState();
     final task = widget.task;
     titleController = TextEditingController(text: task?.title);
+    reminder = task?.reminder;
     rows = [
       if (task != null)
         for (final subTask in task.subTasks)
@@ -122,10 +127,25 @@ class _TaskSheetState extends State<TaskSheet> {
     setState(() => errorMessage = null);
   }
 
+  /// Checks only a time chosen now. An old reminder that passed is kept.
+  void changeReminder(DateTime? newReminder) {
+    if (newReminder != null && !newReminder.isAfter(DateTime.now())) {
+      showError('Choose a time in the future');
+      return;
+    }
+    setState(() {
+      reminder = newReminder;
+      errorMessage = null;
+    });
+  }
+
   Future<void> saveTask() async {
     if (isSaving) return;
     if (isEmpty) {
-      isEditing ? showError('Task is empty') : Navigator.pop(context);
+      // A new sheet with nothing at all closes without a message.
+      hasChanges || isEditing
+          ? showError('Task is empty')
+          : Navigator.pop(context);
       return;
     }
 
@@ -136,12 +156,17 @@ class _TaskSheetState extends State<TaskSheet> {
     final subTasks = filledRows.map((row) => row.toModel()).toList();
     final bool isSaved;
     if (task == null) {
-      isSaved = await tasksCubit.addTask(title: title, subTasks: subTasks);
+      isSaved = await tasksCubit.addTask(
+        title: title,
+        subTasks: subTasks,
+        reminder: reminder,
+      );
     } else {
       isSaved = await tasksCubit.updateTask(
         task,
         title: title,
         subTasks: subTasks,
+        reminder: reminder,
       );
     }
     isSaving = false;
@@ -203,6 +228,7 @@ class _TaskSheetState extends State<TaskSheet> {
                   ),
                 ),
               ),
+              if (errorMessage != null) buildErrorMessage(),
               buildBottomRow(),
             ],
           ),
@@ -234,15 +260,28 @@ class _TaskSheetState extends State<TaskSheet> {
     );
   }
 
+  Widget buildErrorMessage() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          errorMessage!,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+      ),
+    );
+  }
+
   Widget buildBottomRow() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 12, 8),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              errorMessage ?? '',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            child: ReminderButton(
+              reminder: reminder,
+              onChanged: changeReminder,
             ),
           ),
           TextButton(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:notes_app/constants.dart';
 import 'package:notes_app/cubits/tasks_cubit/tasks_cubit.dart';
+import 'package:notes_app/helpers/format_reminder.dart';
 import 'package:notes_app/helpers/text_direction.dart';
 import 'package:notes_app/models/sub_task_model.dart';
 import 'package:notes_app/models/task_model.dart';
@@ -69,7 +70,16 @@ class TaskItem extends StatelessWidget {
                         onChanged: () =>
                             checkResult(context, tasksCubit.toggleTask(task)),
                       ),
-                      Expanded(child: buildText(task.title, fontSize: 17)),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            buildText(task.title, fontSize: 17),
+                            if (task.reminder != null && !task.isDone)
+                              buildReminder(context, task.reminder!),
+                          ],
+                        ),
+                      ),
                       const SizedBox(width: 8),
                       if (task.subTasks.isNotEmpty) ...buildCounter(),
                     ],
@@ -83,6 +93,29 @@ class TaskItem extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget buildReminder(BuildContext context, DateTime reminder) {
+    // Compared with the clock every time the card is built.
+    final isOverdue = !reminder.isAfter(DateTime.now());
+    final color =
+        isOverdue ? Theme.of(context).colorScheme.error : kPrimaryColor;
+    final time = formatReminder(reminder);
+
+    return Row(
+      children: [
+        Icon(Icons.notifications_none, size: 16, color: color),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            isOverdue ? 'Overdue · $time' : time,
+            // Without this, an Arabic card mixes the order of the time.
+            textDirection: TextDirection.ltr,
+            style: TextStyle(fontSize: 13, color: color),
+          ),
+        ),
+      ],
     );
   }
 

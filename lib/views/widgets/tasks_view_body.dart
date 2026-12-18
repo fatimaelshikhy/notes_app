@@ -17,11 +17,21 @@ class _TasksViewBodyState extends State<TasksViewBody> {
   // because a card is removed from memory when it scrolls off the screen.
   final Set<dynamic> expandedTaskKeys = {};
   bool isCompletedOpen = true;
+  late final AppLifecycleListener lifecycleListener;
 
   @override
   void initState() {
     BlocProvider.of<TasksCubit>(context).fetchAllTasks();
     super.initState();
+    // A reminder may pass while the app is in the background, so the cards
+    // are built again when the user comes back.
+    lifecycleListener = AppLifecycleListener(onResume: () => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    lifecycleListener.dispose();
+    super.dispose();
   }
 
   void toggleExpanded(TaskModel task) {

@@ -63,6 +63,8 @@ class NotesApp extends StatelessWidget {
         surfaceContainerHigh: kSurfaceColor,
         onSurface: Color(0xffE6E6E6),
         onSurfaceVariant: Color(0xffC8C8C8),
+        // The default red is too dark to read on the task cards.
+        error: Color(0xffFF8A80),
       ),
     );
   }

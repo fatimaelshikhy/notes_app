@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:notes_app/constants.dart';
+import 'package:notes_app/cubits/tasks_cubit/tasks_cubit.dart';
 import 'package:notes_app/views/note_editor_view.dart';
 import 'package:notes_app/views/widgets/notes_view_body.dart';
 import 'package:notes_app/views/widgets/task_sheet.dart';
@@ -30,6 +32,14 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
+  /// The sheet closes after saving, so the message is not hidden behind it.
+  void showReminderProblem(BuildContext context, TasksState state) {
+    if (state is! TasksReminderProblem) return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(content: Text(state.message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     // Light status bar icons again, after a theme that uses dark ones.
@@ -44,13 +54,17 @@ class _HomeViewState extends State<HomeView> {
               currentIndex == 0 ? openNoteEditor : () => showTaskSheet(context),
           child: const Icon(Icons.add),
         ),
-        // Builds both screens and shows one, so the hidden one keeps its state.
-        body: IndexedStack(
-          index: currentIndex,
-          children: const [
-            NotesViewBody(),
-            TasksViewBody(),
-          ],
+        body: BlocListener<TasksCubit, TasksState>(
+          listener: showReminderProblem,
+          // Builds both screens and shows one, so the hidden one keeps its
+          // state.
+          child: IndexedStack(
+            index: currentIndex,
+            children: const [
+              NotesViewBody(),
+              TasksViewBody(),
+            ],
+          ),
         ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: currentIndex,
