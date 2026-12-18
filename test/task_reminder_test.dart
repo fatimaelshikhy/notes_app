@@ -77,10 +77,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder inSheet(String text) => find.descendant(
-        of: find.byType(TaskSheet),
-        matching: find.text(text),
-      );
+  Finder inSheet(String text) =>
+      find.descendant(of: find.byType(TaskSheet), matching: find.text(text));
 
   Future<void> pressBack(WidgetTester tester) async {
     await tester.binding.handlePopRoute();
@@ -97,8 +95,9 @@ void main() {
   });
 
   group('the pickers', () {
-    testWidgets('choose a date and a time, then Done schedules the reminder',
-        (tester) async {
+    testWidgets('choose a date and a time, then Done schedules the reminder', (
+      tester,
+    ) async {
       await openNewTask(tester);
       await typeTitle(tester, 'Gym');
       await tapText(tester, 'Set reminder');
@@ -118,8 +117,9 @@ void main() {
       expect(find.text(formatReminder(task.reminder!)), findsOneWidget);
     });
 
-    testWidgets('close the keyboard, and cancelling loses nothing',
-        (tester) async {
+    testWidgets('close the keyboard, and cancelling loses nothing', (
+      tester,
+    ) async {
       await openNewTask(tester);
       await typeTitle(tester, 'Shopping');
       await tester.testTextInput.receiveAction(TextInputAction.next);
@@ -156,17 +156,20 @@ void main() {
       expect(inSheet('Set reminder'), findsNothing);
     });
 
-    testWidgets('open on the saved time, and cancelling keeps it',
-        (tester) async {
+    testWidgets('open on the saved time, and cancelling keeps it', (
+      tester,
+    ) async {
       await openSavedTask(tester, future);
       await tester.tap(inSheet(formatReminder(future)));
       await tester.pumpAndSettle();
-      final picker =
-          tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+      final picker = tester.widget<DatePickerDialog>(
+        find.byType(DatePickerDialog),
+      );
       expect(picker.initialDate, DateUtils.dateOnly(future));
       await tapText(tester, 'OK');
-      final time =
-          tester.widget<TimePickerDialog>(find.byType(TimePickerDialog));
+      final time = tester.widget<TimePickerDialog>(
+        find.byType(TimePickerDialog),
+      );
       expect(time.initialTime, const TimeOfDay(hour: 18, minute: 30));
       await tapText(tester, 'Cancel');
       expect(inSheet(formatReminder(future)), findsOneWidget);
@@ -184,8 +187,9 @@ void main() {
   });
 
   group('the sheet', () {
-    testWidgets('refuses a time in the past and keeps the old one',
-        (tester) async {
+    testWidgets('refuses a time in the past and keeps the old one', (
+      tester,
+    ) async {
       await openSavedTask(tester, future);
       await choose(tester, past);
       expect(inSheet('Choose a time in the future'), findsOneWidget);
@@ -207,8 +211,9 @@ void main() {
       expect(find.byIcon(Icons.notifications_none), findsNothing);
     });
 
-    testWidgets('a reminder without any text shows Task is empty',
-        (tester) async {
+    testWidgets('a reminder without any text shows Task is empty', (
+      tester,
+    ) async {
       await openNewTask(tester);
       await choose(tester, future);
       await tapText(tester, 'Done');
@@ -229,8 +234,9 @@ void main() {
       expect(find.text('Discard changes?'), findsOneWidget);
     });
 
-    testWidgets('changing or removing the reminder is a change',
-        (tester) async {
+    testWidgets('changing or removing the reminder is a change', (
+      tester,
+    ) async {
       final task = await openSavedTask(tester, future);
       for (final reminder in [future.add(const Duration(hours: 1)), null]) {
         await choose(tester, reminder);
@@ -246,8 +252,9 @@ void main() {
       expect(task.reminder, future);
     });
 
-    testWidgets('an overdue task can be edited without any message',
-        (tester) async {
+    testWidgets('an overdue task can be edited without any message', (
+      tester,
+    ) async {
       final task = await openSavedTask(tester, past);
       await typeTitle(tester, 'Pool');
       await tapText(tester, 'Done');
@@ -274,10 +281,9 @@ void main() {
     void expectMessage(String message) {
       expect(find.byType(TaskSheet), findsNothing);
       expect(
-        find.descendant(
-          of: find.byType(SnackBar),
-          matching: find.text(message),
-        ).hitTestable(),
+        find
+            .descendant(of: find.byType(SnackBar), matching: find.text(message))
+            .hitTestable(),
         findsOneWidget,
       );
     }
@@ -330,19 +336,23 @@ void main() {
       DateTime reminder, {
       bool isDone = false,
     }) async {
-      await tasksBox.add(TaskModel(
-        title: title,
-        isDone: isDone,
-        subTasks: [],
-        reminder: reminder,
-      ));
+      await tasksBox.add(
+        TaskModel(
+          title: title,
+          isDone: isDone,
+          subTasks: [],
+          reminder: reminder,
+        ),
+      );
       await openTasks(tester);
     }
 
-    testWidgets('shows the time, then Overdue in another color',
-        (tester) async {
-      await tasksBox
-          .add(TaskModel(title: 'Pool', subTasks: [], reminder: past));
+    testWidgets('shows the time, then Overdue in another color', (
+      tester,
+    ) async {
+      await tasksBox.add(
+        TaskModel(title: 'Pool', subTasks: [], reminder: past),
+      );
       await openTask(tester, 'Gym', future);
       expect(
         tester.widget<Text>(find.text(formatReminder(future))).style!.color,
@@ -364,8 +374,8 @@ void main() {
         kPrimaryColor,
         Theme.of(context).colorScheme.error,
       ]) {
-        final contrast = (color.computeLuminance() + .05) /
-            (card.computeLuminance() + .05);
+        final contrast =
+            (color.computeLuminance() + .05) / (card.computeLuminance() + .05);
         expect(contrast, greaterThan(4.5));
       }
     });
@@ -376,8 +386,9 @@ void main() {
       expect(find.textContaining('Overdue'), findsNothing);
     });
 
-    testWidgets('an Arabic card is mirrored, and the time is not',
-        (tester) async {
+    testWidgets('an Arabic card is mirrored, and the time is not', (
+      tester,
+    ) async {
       await openTask(tester, 'شراء الخضرة', past);
       final time = find.text('Overdue · ${formatReminder(past)}');
       expect(tester.widget<Text>(time).textDirection, TextDirection.ltr);
@@ -389,8 +400,9 @@ void main() {
       expect(bell.right, closeTo(title.right, 1));
     });
 
-    testWidgets('becomes Overdue when the user returns to the app',
-        (tester) async {
+    testWidgets('becomes Overdue when the user returns to the app', (
+      tester,
+    ) async {
       await openTask(
         tester,
         'Gym',

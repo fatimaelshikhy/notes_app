@@ -112,12 +112,7 @@ class _NoteEditorViewState extends State<NoteEditorView> {
   }
 
   Future<void> confirmExit() async {
-    final isConfirmed = await showConfirmDialog(
-      context,
-      title: 'Discard changes?',
-      message: 'Your changes are not saved.',
-      confirmText: 'Discard',
-    );
+    final isConfirmed = await showDiscardDialog(context);
     if (isConfirmed && mounted) Navigator.pop(context);
   }
 
@@ -194,15 +189,15 @@ class _NoteEditorViewState extends State<NoteEditorView> {
       backgroundColor: Colors.transparent,
       foregroundColor: theme.textColor,
       scrolledUnderElevation: 0,
-      systemOverlayStyle: (isLightText
-              ? SystemUiOverlayStyle.light
-              : SystemUiOverlayStyle.dark)
-          .copyWith(
-        statusBarColor: Colors.transparent,
-        systemNavigationBarColor: bottomBarColor,
-        systemNavigationBarIconBrightness:
-            isLightText || isPickerOpen ? Brightness.light : Brightness.dark,
-      ),
+      systemOverlayStyle:
+          (isLightText ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+              .copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: bottomBarColor,
+                systemNavigationBarIconBrightness: isLightText || isPickerOpen
+                    ? Brightness.light
+                    : Brightness.dark,
+              ),
       actions: [
         IconButton(
           onPressed: togglePicker,

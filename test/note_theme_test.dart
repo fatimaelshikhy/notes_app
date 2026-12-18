@@ -72,11 +72,16 @@ void main() {
           );
           final fadedText = Color.alphaBlend(theme.fadedTextColor, background);
 
-          expect(contrast(theme.textColor, background),
-              greaterThanOrEqualTo(4.5),
-              reason: theme.id);
-          expect(contrast(fadedText, background), greaterThanOrEqualTo(4.5),
-              reason: '${theme.id} faded');
+          expect(
+            contrast(theme.textColor, background),
+            greaterThanOrEqualTo(4.5),
+            reason: theme.id,
+          );
+          expect(
+            contrast(fadedText, background),
+            greaterThanOrEqualTo(4.5),
+            reason: '${theme.id} faded',
+          );
         }
       }
     });
@@ -116,12 +121,14 @@ void main() {
     test('themeId is still there after closing and opening the box', () async {
       Hive.registerAdapter(NoteModelAdapter(), override: true);
       var box = await Hive.openBox<NoteModel>('notes');
-      await box.add(NoteModel(
-        title: 'New',
-        subTitle: '',
-        date: '18-12-2026',
-        themeId: 'night',
-      ));
+      await box.add(
+        NoteModel(
+          title: 'New',
+          subTitle: '',
+          date: '18-12-2026',
+          themeId: 'night',
+        ),
+      );
       await box.close();
 
       box = await Hive.openBox<NoteModel>('notes');

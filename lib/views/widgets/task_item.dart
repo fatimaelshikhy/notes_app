@@ -7,6 +7,7 @@ import 'package:notes_app/helpers/text_direction.dart';
 import 'package:notes_app/models/sub_task_model.dart';
 import 'package:notes_app/models/task_model.dart';
 import 'package:notes_app/views/widgets/confirm_dialog.dart';
+import 'package:notes_app/views/widgets/task_checkbox.dart';
 import 'package:notes_app/views/widgets/task_sheet.dart';
 
 class TaskItem extends StatelessWidget {
@@ -65,9 +66,9 @@ class TaskItem extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      buildCheckbox(
+                      TaskCheckbox(
                         isDone: task.isDone,
-                        onChanged: () =>
+                        onToggle: () =>
                             checkResult(context, tasksCubit.toggleTask(task)),
                       ),
                       Expanded(
@@ -99,8 +100,9 @@ class TaskItem extends StatelessWidget {
   Widget buildReminder(BuildContext context, DateTime reminder) {
     // Compared with the clock every time the card is built.
     final isOverdue = !reminder.isAfter(DateTime.now());
-    final color =
-        isOverdue ? Theme.of(context).colorScheme.error : kPrimaryColor;
+    final color = isOverdue
+        ? Theme.of(context).colorScheme.error
+        : kPrimaryColor;
     final time = formatReminder(reminder);
 
     return Row(
@@ -149,9 +151,9 @@ class TaskItem extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(start: 36, end: 8),
       child: Row(
         children: [
-          buildCheckbox(
+          TaskCheckbox(
             isDone: subTask.isDone,
-            onChanged: () =>
+            onToggle: () =>
                 checkResult(context, tasksCubit.toggleSubTask(task, subTask)),
           ),
           Expanded(
@@ -164,19 +166,6 @@ class TaskItem extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget buildCheckbox({
-    required bool isDone,
-    required VoidCallback onChanged,
-  }) {
-    return Checkbox(
-      value: isDone,
-      onChanged: (value) => onChanged(),
-      activeColor: kPrimaryColor,
-      checkColor: Colors.black,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
     );
   }
 

@@ -110,8 +110,9 @@ class _TaskSheetState extends State<TaskSheet> {
     final index = rows.indexOf(row);
     // Move the cursor first, so the keyboard stays open.
     if (row.focusNode.hasFocus) {
-      final previousFocusNode =
-          index == 0 ? titleFocusNode : rows[index - 1].focusNode;
+      final previousFocusNode = index == 0
+          ? titleFocusNode
+          : rows[index - 1].focusNode;
       previousFocusNode.requestFocus();
     }
     setState(() {
@@ -179,12 +180,7 @@ class _TaskSheetState extends State<TaskSheet> {
   void showError(String message) => setState(() => errorMessage = message);
 
   Future<void> confirmExit() async {
-    final isConfirmed = await showConfirmDialog(
-      context,
-      title: 'Discard changes?',
-      message: 'Your changes are not saved.',
-      confirmText: 'Discard',
-    );
+    final isConfirmed = await showDiscardDialog(context);
     if (isConfirmed && mounted) Navigator.pop(context);
   }
 

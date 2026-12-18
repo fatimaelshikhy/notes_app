@@ -48,11 +48,9 @@ void main() {
   }
 
   Future<void> openSavedNote(WidgetTester tester) async {
-    await notesBox.add(NoteModel(
-      title: 'Shopping',
-      subTitle: 'milk',
-      date: '01-12-2026',
-    ));
+    await notesBox.add(
+      NoteModel(title: 'Shopping', subTitle: 'milk', date: '01-12-2026'),
+    );
     await tester.pumpWidget(
       NotesApp(notificationService: FakeNotificationService()),
     );
@@ -101,8 +99,9 @@ void main() {
   });
 
   group('adding', () {
-    testWidgets('saves the note and shows it on the home screen',
-        (tester) async {
+    testWidgets('saves the note and shows it on the home screen', (
+      tester,
+    ) async {
       await openNewNote(tester);
       await tester.enterText(titleField(), 'Gym');
       await tester.enterText(contentField(), 'Monday');
@@ -127,8 +126,9 @@ void main() {
       expect(field.textDirection, TextDirection.rtl);
     });
 
-    testWidgets('an empty note closes without asking or saving',
-        (tester) async {
+    testWidgets('an empty note closes without asking or saving', (
+      tester,
+    ) async {
       await openNewNote(tester);
       await tapTooltip(tester, 'Change theme');
       await tester.tap(find.byKey(const ValueKey('sky')));
@@ -145,13 +145,15 @@ void main() {
   });
 
   group('editing', () {
-    testWidgets('loads the old text, and the content can be cleared',
-        (tester) async {
+    testWidgets('loads the old text, and the content can be cleared', (
+      tester,
+    ) async {
       await openSavedNote(tester);
-      expect(tester.widget<TextField>(titleField()).controller!.text,
-          'Shopping');
-      expect(tester.widget<TextField>(contentField()).controller!.text,
-          'milk');
+      expect(
+        tester.widget<TextField>(titleField()).controller!.text,
+        'Shopping',
+      );
+      expect(tester.widget<TextField>(contentField()).controller!.text, 'milk');
       expect(find.text('01-12-2026 | 4 characters'), findsOneWidget);
 
       await tester.enterText(contentField(), '');
@@ -236,8 +238,9 @@ void main() {
           .theme;
     }
 
-    testWidgets('changes at once, but is saved only with the save button',
-        (tester) async {
+    testWidgets('changes at once, but is saved only with the save button', (
+      tester,
+    ) async {
       await openSavedNote(tester);
       await tapTooltip(tester, 'Change theme');
       await tester.tap(find.byKey(const ValueKey('sky')));
@@ -257,8 +260,9 @@ void main() {
       expect(notesBox.getAt(0)!.themeId, 'sky');
     });
 
-    testWidgets('the strip closes the keyboard, and writing closes the strip',
-        (tester) async {
+    testWidgets('the strip closes the keyboard, and writing closes the strip', (
+      tester,
+    ) async {
       await openNewNote(tester);
       await tester.showKeyboard(contentField());
       expect(tester.testTextInput.isVisible, isTrue);
@@ -277,46 +281,53 @@ void main() {
       expect(tester.testTextInput.isVisible, isTrue);
     });
 
-    testWidgets('every theme can be drawn, with gradients and a missing image',
-        (tester) async {
-      const missing = NoteTheme(
-        id: 'missing',
-        name: 'Missing',
-        color: Colors.green,
-        imagePath: 'assets/themes/missing.jpg',
-      );
-      for (final theme in [...kNoteThemes, missing]) {
-        await tester.runAsync(() async {
-          await tester.pumpWidget(Directionality(
-            textDirection: TextDirection.ltr,
-            child: MediaQuery(
-              data: const MediaQueryData(),
-              child: NoteThemeBackground(theme: theme),
-            ),
-          ));
-          await Future<void>.delayed(const Duration(milliseconds: 20));
-        });
-        await tester.pump();
-        expect(tester.takeException(), isNull, reason: theme.id);
+    testWidgets(
+      'every theme can be drawn, with gradients and a missing image',
+      (tester) async {
+        const missing = NoteTheme(
+          id: 'missing',
+          name: 'Missing',
+          color: Colors.green,
+          imagePath: 'assets/themes/missing.jpg',
+        );
+        for (final theme in [...kNoteThemes, missing]) {
+          await tester.runAsync(() async {
+            await tester.pumpWidget(
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: MediaQuery(
+                  data: const MediaQueryData(),
+                  child: NoteThemeBackground(theme: theme),
+                ),
+              ),
+            );
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+          });
+          await tester.pump();
+          expect(tester.takeException(), isNull, reason: theme.id);
 
-        final box = tester.widget<DecoratedBox>(find.byType(DecoratedBox));
-        final gradient = (box.decoration as BoxDecoration).gradient!;
-        expect(gradient.colors.last, theme.bottomColor ?? theme.color);
-      }
-    });
+          final box = tester.widget<DecoratedBox>(find.byType(DecoratedBox));
+          final gradient = (box.decoration as BoxDecoration).gradient!;
+          expect(gradient.colors.last, theme.bottomColor ?? theme.color);
+        }
+      },
+    );
   });
 
-  testWidgets('long text does not overflow in landscape with a keyboard',
-      (tester) async {
+  testWidgets('long text does not overflow in landscape with a keyboard', (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(800, 360);
     tester.view.viewInsets = const FakeViewPadding(bottom: 240);
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(BlocProvider(
-      create: (context) => NotesCubit(),
-      child: const MaterialApp(home: NoteEditorView()),
-    ));
+    await tester.pumpWidget(
+      BlocProvider(
+        create: (context) => NotesCubit(),
+        child: const MaterialApp(home: NoteEditorView()),
+      ),
+    );
     await tester.enterText(contentField(), 'line\n' * 50);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
@@ -325,23 +336,30 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('system bars follow the theme, then return to normal',
-      (tester) async {
+  testWidgets('system bars follow the theme, then return to normal', (
+    tester,
+  ) async {
     await openNewNote(tester);
     await tapTooltip(tester, 'Change theme');
     await tester.tap(find.byKey(const ValueKey('sky')));
     await tester.pumpAndSettle();
     expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.dark);
-    expect(SystemChrome.latestStyle!.systemNavigationBarColor,
-        getPickerColor(getNoteTheme('sky')));
+    expect(
+      SystemChrome.latestStyle!.systemNavigationBarColor,
+      getPickerColor(getNoteTheme('sky')),
+    );
 
     await tapTooltip(tester, 'Change theme');
-    expect(SystemChrome.latestStyle!.systemNavigationBarColor,
-        getNoteTheme('sky').color);
+    expect(
+      SystemChrome.latestStyle!.systemNavigationBarColor,
+      getNoteTheme('sky').color,
+    );
 
     await pressBack(tester);
     expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.light);
-    expect(SystemChrome.latestStyle!.systemNavigationBarColor,
-        SystemUiOverlayStyle.light.systemNavigationBarColor);
+    expect(
+      SystemChrome.latestStyle!.systemNavigationBarColor,
+      SystemUiOverlayStyle.light.systemNavigationBarColor,
+    );
   });
 }

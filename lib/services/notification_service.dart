@@ -11,9 +11,10 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   // null on other platforms. Reminders work only on Android.
-  AndroidFlutterLocalNotificationsPlugin? get _android =>
-      _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+  AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
 
   /// Called once, before the app opens. Does not ask for any permission.
   Future<void> init() async {

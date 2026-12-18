@@ -117,8 +117,9 @@ void main() {
   group('Notes screen with notes', () {
     setUp(addSampleNotes);
 
-    testWidgets('filters while typing, and clear brings all notes back',
-        (tester) async {
+    testWidgets('filters while typing, and clear brings all notes back', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         NotesApp(notificationService: FakeNotificationService()),
       );
@@ -149,8 +150,9 @@ void main() {
       expect(find.text('No notes yet'), findsNothing);
     });
 
-    testWidgets('Arabic search text is written from right to left',
-        (tester) async {
+    testWidgets('Arabic search text is written from right to left', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         NotesApp(notificationService: FakeNotificationService()),
       );
@@ -161,8 +163,9 @@ void main() {
       expect(field.textDirection, TextDirection.rtl);
     });
 
-    testWidgets('keyboard does not cover the results in portrait',
-        (tester) async {
+    testWidgets('keyboard does not cover the results in portrait', (
+      tester,
+    ) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(360, 800);
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);

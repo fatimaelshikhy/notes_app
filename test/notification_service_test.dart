@@ -7,8 +7,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  const notifications =
-      MethodChannel('dexterous.com/flutter/local_notifications');
+  const notifications = MethodChannel(
+    'dexterous.com/flutter/local_notifications',
+  );
   const timezone = MethodChannel('flutter_timezone');
 
   // The answers of a fake Android, and the calls that it received.
@@ -58,8 +59,10 @@ void main() {
     expect(reminder['id'], 5);
     expect(reminder['title'], 'Gym');
     expect(reminder['timeZoneName'], 'Africa/Tripoli');
-    expect(reminder['platformSpecifics']['scheduleMode'],
-        AndroidScheduleMode.exactAllowWhileIdle.name);
+    expect(
+      reminder['platformSpecifics']['scheduleMode'],
+      AndroidScheduleMode.exactAllowWhileIdle.name,
+    );
   });
 
   test('uses an inexact time if exact alarms are not allowed', () async {
@@ -67,8 +70,10 @@ void main() {
     final service = NotificationService();
     await service.init();
     expect(await schedule(service, tomorrow), isTrue);
-    expect(scheduledReminder()['platformSpecifics']['scheduleMode'],
-        AndroidScheduleMode.inexactAllowWhileIdle.name);
+    expect(
+      scheduledReminder()['platformSpecifics']['scheduleMode'],
+      AndroidScheduleMode.inexactAllowWhileIdle.name,
+    );
   });
 
   test('a past time returns false and does not crash', () async {

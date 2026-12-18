@@ -32,12 +32,14 @@ class NotesCubit extends Cubit<NotesState> {
   }) async {
     try {
       final notesBox = Hive.box<NoteModel>(kNotesBox);
-      await notesBox.add(NoteModel(
-        title: title,
-        subTitle: subTitle,
-        date: todayDate(),
-        themeId: themeId,
-      ));
+      await notesBox.add(
+        NoteModel(
+          title: title,
+          subTitle: subTitle,
+          date: todayDate(),
+          themeId: themeId,
+        ),
+      );
       fetchAllNotes();
       return true;
     } catch (error, stackTrace) {

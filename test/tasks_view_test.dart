@@ -33,20 +33,25 @@ void main() {
     List<String> subTasks = const [],
     bool isDone = false,
   }) {
-    return tasksBox.add(TaskModel(
-      title: title,
-      isDone: isDone,
-      subTasks: [
-        for (final text in subTasks) SubTaskModel(title: text, isDone: isDone),
-      ],
-    ));
+    return tasksBox.add(
+      TaskModel(
+        title: title,
+        isDone: isDone,
+        subTasks: [
+          for (final text in subTasks)
+            SubTaskModel(title: text, isDone: isDone),
+        ],
+      ),
+    );
   }
 
   Future<void> openScreen(WidgetTester tester, String label) async {
-    await tester.tap(find.descendant(
-      of: find.byType(NavigationBar),
-      matching: find.text(label),
-    ));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text(label),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -89,8 +94,9 @@ void main() {
       expect(find.byTooltip('Show subtasks'), findsNothing);
     });
 
-    testWidgets('the arrow shows subtasks indented inside the same card',
-        (tester) async {
+    testWidgets('the arrow shows subtasks indented inside the same card', (
+      tester,
+    ) async {
       await addTask('Shopping', subTasks: ['milk', 'bread']);
       await openTasks(tester);
       expect(find.text('0 / 2'), findsOneWidget);
@@ -101,15 +107,18 @@ void main() {
         find.descendant(of: find.byType(TaskItem), matching: find.text('milk')),
         findsOneWidget,
       );
-      expect(tester.getTopLeft(find.text('milk')).dx,
-          greaterThan(tester.getTopLeft(find.text('Shopping')).dx));
+      expect(
+        tester.getTopLeft(find.text('milk')).dx,
+        greaterThan(tester.getTopLeft(find.text('Shopping')).dx),
+      );
 
       await tapTooltip(tester, 'Hide subtasks');
       expect(find.text('milk'), findsNothing);
     });
 
-    testWidgets('completing the last subtask moves the task, and back',
-        (tester) async {
+    testWidgets('completing the last subtask moves the task, and back', (
+      tester,
+    ) async {
       await addTask('Shopping', subTasks: ['milk', 'bread']);
       await openTasks(tester);
       await tapTooltip(tester, 'Show subtasks');
@@ -158,21 +167,23 @@ void main() {
       expect(find.text('No tasks yet'), findsOneWidget);
     });
 
-    testWidgets('an Arabic card is mirrored, and an English one is not',
-        (tester) async {
+    testWidgets('an Arabic card is mirrored, and an English one is not', (
+      tester,
+    ) async {
       await addTask('شراء الخضرة', subTasks: ['طماطم', 'milk']);
       await addTask('Gym');
       await openTasks(tester);
       await tapTooltip(tester, 'Show subtasks');
 
       double checkboxX(String text) {
-        final row =
-            find.ancestor(of: find.text(text), matching: find.byType(Row));
+        final row = find.ancestor(
+          of: find.text(text),
+          matching: find.byType(Row),
+        );
         return tester
-            .getCenter(find.descendant(
-              of: row.first,
-              matching: find.byType(Checkbox),
-            ))
+            .getCenter(
+              find.descendant(of: row.first, matching: find.byType(Checkbox)),
+            )
             .dx;
       }
 
@@ -184,12 +195,15 @@ void main() {
         expect(checkboxX(text), greaterThan(textX(text)));
       }
       expect(checkboxX('طماطم'), lessThan(checkboxX('شراء الخضرة')));
-      expect(tester.widget<Text>(find.text('0 / 2')).textDirection,
-          TextDirection.ltr);
+      expect(
+        tester.widget<Text>(find.text('0 / 2')).textDirection,
+        TextDirection.ltr,
+      );
     });
 
-    testWidgets('a card stays open after scrolling away and back',
-        (tester) async {
+    testWidgets('a card stays open after scrolling away and back', (
+      tester,
+    ) async {
       for (var i = 0; i < 30; i++) {
         await addTask('task $i');
       }
@@ -209,8 +223,9 @@ void main() {
   });
 
   group('switching screens', () {
-    testWidgets('Notes keeps its search and its scroll position',
-        (tester) async {
+    testWidgets('Notes keeps its search and its scroll position', (
+      tester,
+    ) async {
       for (var i = 0; i < 30; i++) {
         await notesBox.add(
           NoteModel(title: 'note $i', subTitle: '', date: '18-12-2026'),

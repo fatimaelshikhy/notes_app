@@ -44,14 +44,16 @@ class _HomeViewState extends State<HomeView> {
   Widget build(BuildContext context) {
     // Light status bar icons again, after a theme that uses dark ones.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light
-          .copyWith(statusBarColor: Colors.transparent),
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+      ),
       child: Scaffold(
         floatingActionButton: FloatingActionButton(
           backgroundColor: kPrimaryColor,
           foregroundColor: Colors.black,
-          onPressed:
-              currentIndex == 0 ? openNoteEditor : () => showTaskSheet(context),
+          onPressed: currentIndex == 0
+              ? openNoteEditor
+              : () => showTaskSheet(context),
           child: const Icon(Icons.add),
         ),
         body: BlocListener<TasksCubit, TasksState>(
@@ -60,10 +62,7 @@ class _HomeViewState extends State<HomeView> {
           // state.
           child: IndexedStack(
             index: currentIndex,
-            children: const [
-              NotesViewBody(),
-              TasksViewBody(),
-            ],
+            children: const [NotesViewBody(), TasksViewBody()],
           ),
         ),
         bottomNavigationBar: NavigationBar(

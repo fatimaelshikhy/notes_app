@@ -67,8 +67,7 @@ class _NotesSearchFieldState extends State<NotesSearchField> {
   OutlineInputBorder buildBorder([Color? color]) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(24),
-      borderSide:
-          color == null ? BorderSide.none : BorderSide(color: color),
+      borderSide: color == null ? BorderSide.none : BorderSide(color: color),
     );
   }
 }

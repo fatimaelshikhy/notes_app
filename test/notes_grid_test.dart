@@ -33,20 +33,21 @@ void main() {
     String subTitle = 'text',
     String themeId = kDefaultThemeId,
   }) {
-    return notesBox.add(NoteModel(
-      title: title,
-      subTitle: subTitle,
-      date: '18-12-2026',
-      themeId: themeId,
-    ));
+    return notesBox.add(
+      NoteModel(
+        title: title,
+        subTitle: subTitle,
+        date: '18-12-2026',
+        themeId: themeId,
+      ),
+    );
   }
 
   Finder cardOf(String title) {
     return find.ancestor(of: find.text(title), matching: find.byType(NoteItem));
   }
 
-  test('newest note is first, and an edited note stays in its place',
-      () async {
+  test('newest note is first, and an edited note stays in its place', () async {
     await addNote('first');
     await addNote('second');
     await addNote('third');
@@ -67,8 +68,9 @@ void main() {
     await cubit.close();
   });
 
-  testWidgets('shows two columns, and every card has its own theme',
-      (tester) async {
+  testWidgets('shows two columns, and every card has its own theme', (
+    tester,
+  ) async {
     await addNote('Rose note', themeId: 'rose');
     await addNote('Sky note', themeId: 'sky');
     await tester.pumpWidget(
@@ -80,15 +82,22 @@ void main() {
     expect(left.dy, right.dy);
     expect(left.dx, lessThan(right.dx));
 
-    for (final (title, themeId) in [('Sky note', 'sky'), ('Rose note', 'rose')]) {
-      final background = tester.widget<NoteThemeBackground>(find.descendant(
-        of: cardOf(title),
-        matching: find.byType(NoteThemeBackground),
-      ));
+    for (final (title, themeId) in [
+      ('Sky note', 'sky'),
+      ('Rose note', 'rose'),
+    ]) {
+      final background = tester.widget<NoteThemeBackground>(
+        find.descendant(
+          of: cardOf(title),
+          matching: find.byType(NoteThemeBackground),
+        ),
+      );
       expect(background.theme.id, themeId);
       expect(background.imageAlignment, Alignment.bottomCenter);
-      expect(tester.widget<Text>(find.text(title)).style!.color,
-          getNoteTheme(themeId).textColor);
+      expect(
+        tester.widget<Text>(find.text(title)).style!.color,
+        getNoteTheme(themeId).textColor,
+      );
     }
   });
 
@@ -100,8 +109,10 @@ void main() {
     );
 
     expect(find.text('No text'), findsOneWidget);
-    expect(tester.widget<Text>(find.text('محتوى بس')).textDirection,
-        TextDirection.rtl);
+    expect(
+      tester.widget<Text>(find.text('محتوى بس')).textDirection,
+      TextDirection.rtl,
+    );
   });
 
   testWidgets('long press deletes only after confirming', (tester) async {
@@ -124,8 +135,9 @@ void main() {
     expect(find.text('No notes yet'), findsOneWidget);
   });
 
-  testWidgets('in landscape with a keyboard, results can be reached',
-      (tester) async {
+  testWidgets('in landscape with a keyboard, results can be reached', (
+    tester,
+  ) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(800, 360);
     tester.view.viewInsets = const FakeViewPadding(bottom: 240);
@@ -147,8 +159,10 @@ void main() {
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 2000));
     await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
-        'note');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'note',
+    );
   });
 
   testWidgets('a large font size does not overflow', (tester) async {
@@ -161,8 +175,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the keyboard stays closed after returning from a note',
-      (tester) async {
+  testWidgets('the keyboard stays closed after returning from a note', (
+    tester,
+  ) async {
     await addNote('Shopping');
     await tester.pumpWidget(
       NotesApp(notificationService: FakeNotificationService()),

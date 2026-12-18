@@ -27,8 +27,9 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
-  testWidgets('Notes screen shows title and add button',
-      (WidgetTester tester) async {
+  testWidgets('Notes screen shows title and add button', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       NotesApp(notificationService: FakeNotificationService()),
     );
@@ -58,8 +59,9 @@ void main() {
     }
   });
 
-  testWidgets('Tapping add opens an empty note editor',
-      (WidgetTester tester) async {
+  testWidgets('Tapping add opens an empty note editor', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       NotesApp(notificationService: FakeNotificationService()),
     );

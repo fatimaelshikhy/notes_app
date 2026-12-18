@@ -119,8 +119,9 @@ class TasksCubit extends Cubit<TasksState> {
   /// All the subtasks follow their task.
   Future<bool> toggleTask(TaskModel task) async {
     final oldIsDone = task.isDone;
-    final doneSubTasks =
-        task.subTasks.where((subTask) => subTask.isDone).toList();
+    final doneSubTasks = task.subTasks
+        .where((subTask) => subTask.isDone)
+        .toList();
 
     task.isDone = !task.isDone;
     for (final subTask in task.subTasks) {
@@ -175,9 +176,9 @@ class TasksCubit extends Cubit<TasksState> {
     if (!_isReminderPending(task)) {
       // The chosen time passed before the user saved the task.
       if (isNewReminder && !task.isDone) {
-        emit(TasksReminderProblem(
-          'Task saved, but the reminder time has passed.',
-        ));
+        emit(
+          TasksReminderProblem('Task saved, but the reminder time has passed.'),
+        );
       }
       return;
     }
@@ -187,22 +188,22 @@ class TasksCubit extends Cubit<TasksState> {
     // notifications later from the phone settings.
     final isScheduled = await _schedule(id, task);
     if (!isAllowed) {
-      emit(TasksReminderProblem(
-        'Task saved. Turn on notifications in phone settings to get reminders.',
-      ));
+      emit(
+        TasksReminderProblem(
+          'Task saved. Turn on notifications in phone settings to get reminders.',
+        ),
+      );
     } else if (!isScheduled) {
-      emit(TasksReminderProblem(
-        'Task saved, but the reminder could not be set.',
-      ));
+      emit(
+        TasksReminderProblem('Task saved, but the reminder could not be set.'),
+      );
     }
   }
 
   // Only an active task with a time in the future needs a notification.
   bool _isReminderPending(TaskModel task) {
     final reminder = task.reminder;
-    return !task.isDone &&
-        reminder != null &&
-        reminder.isAfter(DateTime.now());
+    return !task.isDone && reminder != null && reminder.isAfter(DateTime.now());
   }
 
   // The notification id is the Hive key of the task.

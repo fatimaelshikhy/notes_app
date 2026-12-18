@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/adapters.dart';
+import 'package:notes_app/app_theme.dart';
 import 'package:notes_app/constants.dart';
 import 'package:notes_app/cubits/notes_cubit/notes_cubit.dart';
 import 'package:notes_app/cubits/tasks_cubit/tasks_cubit.dart';
@@ -44,25 +45,8 @@ class NotesApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
+        theme: buildAppTheme(),
         home: const HomeView(),
-      ),
-    );
-  }
-
-  ThemeData buildTheme() {
-    return ThemeData(
-      fontFamily: 'Poppins',
-      // The default dark colors of Flutter are slightly purple.
-      colorScheme: const ColorScheme.dark(
-        primary: kPrimaryColor,
-        secondary: kPrimaryColor,
-        surface: kBackgroundColor,
-        surfaceContainerHigh: kSurfaceColor,
-        onSurface: Color(0xffE6E6E6),
-        onSurfaceVariant: Color(0xffC8C8C8),
-        // The default red is too dark to read on the task cards.
-        error: Color(0xffFF8A80),
       ),
     );
   }

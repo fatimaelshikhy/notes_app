@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:notes_app/constants.dart';
 import 'package:notes_app/helpers/text_direction.dart';
 import 'package:notes_app/models/sub_task_model.dart';
+import 'package:notes_app/views/widgets/task_checkbox.dart';
 
 /// One subtask while it is being edited. Nothing here is saved in Hive.
 class SubTaskRow {
   SubTaskRow({String title = '', this.isDone = false})
-      : controller = TextEditingController(text: title);
+    : controller = TextEditingController(text: title);
 
   final TextEditingController controller;
   final FocusNode focusNode = FocusNode();
@@ -42,13 +43,7 @@ class SubTaskField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Checkbox(
-          value: row.isDone,
-          onChanged: (value) => onToggle(),
-          activeColor: kPrimaryColor,
-          checkColor: Colors.black,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-        ),
+        TaskCheckbox(isDone: row.isDone, onToggle: onToggle),
         Expanded(
           child: TextField(
             controller: row.controller,

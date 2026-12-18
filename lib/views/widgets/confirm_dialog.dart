@@ -29,3 +29,13 @@ Future<bool> showConfirmDialog(
   // null means the user closed the dialog by tapping outside it.
   return isConfirmed ?? false;
 }
+
+/// Asked before leaving the note editor or the task sheet without saving.
+Future<bool> showDiscardDialog(BuildContext context) {
+  return showConfirmDialog(
+    context,
+    title: 'Discard changes?',
+    message: 'Your changes are not saved.',
+    confirmText: 'Discard',
+  );
+}

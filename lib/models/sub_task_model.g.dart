@@ -16,10 +16,7 @@ class SubTaskModelAdapter extends TypeAdapter<SubTaskModel> {
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-    return SubTaskModel(
-      title: fields[0] as String,
-      isDone: fields[1] as bool,
-    );
+    return SubTaskModel(title: fields[0] as String, isDone: fields[1] as bool);
   }
 
   @override

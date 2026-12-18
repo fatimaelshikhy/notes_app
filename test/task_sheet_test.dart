@@ -34,18 +34,22 @@ void main() {
 
   /// The texts of the sheet: the title, then the subtasks.
   List<String> texts(WidgetTester tester) => tester
-      .widgetList<TextField>(find.descendant(
-        of: find.byType(TaskSheet),
-        matching: find.byType(TextField),
-      ))
+      .widgetList<TextField>(
+        find.descendant(
+          of: find.byType(TaskSheet),
+          matching: find.byType(TextField),
+        ),
+      )
       .map((field) => field.controller!.text)
       .toList();
 
   bool hasCursor(WidgetTester tester, int index) => tester
-      .state<EditableTextState>(find.descendant(
-        of: fieldAt(index),
-        matching: find.byType(EditableText),
-      ))
+      .state<EditableTextState>(
+        find.descendant(
+          of: fieldAt(index),
+          matching: find.byType(EditableText),
+        ),
+      )
       .widget
       .focusNode
       .hasFocus;
@@ -65,10 +69,13 @@ void main() {
   }
 
   Future<TaskModel> openSavedTask(WidgetTester tester) async {
-    final task = TaskModel(title: 'Shopping', subTasks: [
-      SubTaskModel(title: 'milk', isDone: true),
-      SubTaskModel(title: 'bread'),
-    ]);
+    final task = TaskModel(
+      title: 'Shopping',
+      subTasks: [
+        SubTaskModel(title: 'milk', isDone: true),
+        SubTaskModel(title: 'bread'),
+      ],
+    );
     await tasksBox.add(task);
     await openTasks(tester);
     await tester.tap(find.text('Shopping'));
@@ -110,8 +117,9 @@ void main() {
   void expectOpen() => expect(find.byType(TaskSheet), findsOneWidget);
 
   group('Enter and the remove button', () {
-    testWidgets('Enter adds rows and the keyboard never closes',
-        (tester) async {
+    testWidgets('Enter adds rows and the keyboard never closes', (
+      tester,
+    ) async {
       await openNewTask(tester);
       expect(texts(tester), ['']);
       expect(hasCursor(tester, 0), isTrue);
@@ -156,8 +164,9 @@ void main() {
       expect(hasCursor(tester, 2), isTrue);
     });
 
-    testWidgets('removing a row keeps the others and the keyboard',
-        (tester) async {
+    testWidgets('removing a row keeps the others and the keyboard', (
+      tester,
+    ) async {
       await openSavedTask(tester);
       await tester.tap(fieldAt(2));
       await tester.pumpAndSettle();
@@ -176,8 +185,9 @@ void main() {
       );
     });
 
-    testWidgets('removing the middle row removes only that row',
-        (tester) async {
+    testWidgets('removing the middle row removes only that row', (
+      tester,
+    ) async {
       await openNewTask(tester);
       for (final (index, text) in ['a', 'b', 'c'].indexed) {
         await pressEnter(tester);
@@ -199,8 +209,9 @@ void main() {
       expect(tasksBox.getAt(0)!.subTasks, isEmpty);
     });
 
-    testWidgets('subtasks without a title, and empty rows are ignored',
-        (tester) async {
+    testWidgets('subtasks without a title, and empty rows are ignored', (
+      tester,
+    ) async {
       await openNewTask(tester);
       await pressEnter(tester);
       await type(tester, 1, ' milk ');
@@ -218,14 +229,17 @@ void main() {
       expect(tasksBox.isEmpty, isTrue);
     });
 
-    testWidgets('edits a task and completes it with its last subtask',
-        (tester) async {
+    testWidgets('edits a task and completes it with its last subtask', (
+      tester,
+    ) async {
       final task = await openSavedTask(tester);
       await type(tester, 0, 'Market');
-      await tester.tap(find.descendant(
-        of: find.byType(SubTaskField).last,
-        matching: find.byType(Checkbox),
-      ));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SubTaskField).last,
+          matching: find.byType(Checkbox),
+        ),
+      );
       await tester.pumpAndSettle();
       // The task itself does not change before saving.
       expect(task.title, 'Shopping');
@@ -239,8 +253,9 @@ void main() {
       expect(find.text('Completed 1'), findsOneWidget);
     });
 
-    testWidgets('an emptied task shows a message inside the sheet',
-        (tester) async {
+    testWidgets('an emptied task shows a message inside the sheet', (
+      tester,
+    ) async {
       final task = await openSavedTask(tester);
       await type(tester, 0, '');
       await removeRow(tester, 0);
@@ -326,22 +341,27 @@ void main() {
   });
 
   group('layout', () {
-    testWidgets('only the text changes its direction while typing',
-        (tester) async {
+    testWidgets('only the text changes its direction while typing', (
+      tester,
+    ) async {
       await openSavedTask(tester);
       double checkboxX() => tester
-          .getCenter(find.descendant(
-            of: find.byType(SubTaskField).first,
-            matching: find.byType(Checkbox),
-          ))
+          .getCenter(
+            find.descendant(
+              of: find.byType(SubTaskField).first,
+              matching: find.byType(Checkbox),
+            ),
+          )
           .dx;
       double removeX() =>
           tester.getCenter(find.byTooltip('Remove subtask').first).dx;
       final before = (checkboxX(), removeX());
 
       await type(tester, 1, 'حليب');
-      expect(tester.widget<TextField>(fieldAt(1)).textDirection,
-          TextDirection.rtl);
+      expect(
+        tester.widget<TextField>(fieldAt(1)).textDirection,
+        TextDirection.rtl,
+      );
       expect((checkboxX(), removeX()), before);
     });
 

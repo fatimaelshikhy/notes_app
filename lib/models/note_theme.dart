@@ -42,11 +42,7 @@ class NoteTheme {
 }
 
 const List<NoteTheme> kNoteThemes = [
-  NoteTheme(
-    id: kDefaultThemeId,
-    name: 'Default',
-    color: Color(0xff2A2A2E),
-  ),
+  NoteTheme(id: kDefaultThemeId, name: 'Default', color: Color(0xff2A2A2E)),
 
   // Images
   NoteTheme(
