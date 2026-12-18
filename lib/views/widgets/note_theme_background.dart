@@ -6,9 +6,16 @@ const _imageWidth = 1080;
 
 /// Fills its parent with the background of [theme].
 class NoteThemeBackground extends StatelessWidget {
-  const NoteThemeBackground({super.key, required this.theme});
+  const NoteThemeBackground({
+    super.key,
+    required this.theme,
+    this.imageAlignment = Alignment.center,
+  });
 
   final NoteTheme theme;
+
+  /// Which part of the image stays visible when it does not fit.
+  final Alignment imageAlignment;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +54,7 @@ class NoteThemeBackground extends StatelessWidget {
         return Image.asset(
           imagePath,
           fit: BoxFit.cover,
+          alignment: imageAlignment,
           cacheWidth: width.round().clamp(1, _imageWidth),
           // Keeps the old image until the new one is ready.
           gaplessPlayback: true,

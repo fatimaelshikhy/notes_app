@@ -6,6 +6,7 @@ import 'package:notes_app/helpers/text_direction.dart';
 import 'package:notes_app/models/sub_task_model.dart';
 import 'package:notes_app/models/task_model.dart';
 import 'package:notes_app/views/widgets/confirm_dialog.dart';
+import 'package:notes_app/views/widgets/task_sheet.dart';
 
 class TaskItem extends StatelessWidget {
   const TaskItem({
@@ -44,34 +45,40 @@ class TaskItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final tasksCubit = BlocProvider.of<TasksCubit>(context);
 
-    return Opacity(
-      opacity: task.isDone ? .6 : 1,
-      child: Material(
-        color: Colors.white.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onLongPress: () => deleteTask(context),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    buildCheckbox(
-                      isDone: task.isDone,
-                      onChanged: () =>
-                          checkResult(context, tasksCubit.toggleTask(task)),
-                    ),
-                    Expanded(child: buildText(task.title, fontSize: 17)),
-                    const SizedBox(width: 8),
-                    if (task.subTasks.isNotEmpty) ...buildCounter(),
-                  ],
-                ),
-                if (isExpanded)
-                  for (final subTask in task.subTasks)
-                    buildSubTask(context, tasksCubit, subTask),
-              ],
+    // Mirrors the whole card if the title is Arabic, so the checkbox stays
+    // next to the text. The subtasks follow the direction of their task.
+    return Directionality(
+      textDirection: getTextDirection(task.title),
+      child: Opacity(
+        opacity: task.isDone ? .6 : 1,
+        child: Material(
+          color: Colors.white.withValues(alpha: .08),
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => showTaskSheet(context, task: task),
+            onLongPress: () => deleteTask(context),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      buildCheckbox(
+                        isDone: task.isDone,
+                        onChanged: () =>
+                            checkResult(context, tasksCubit.toggleTask(task)),
+                      ),
+                      Expanded(child: buildText(task.title, fontSize: 17)),
+                      const SizedBox(width: 8),
+                      if (task.subTasks.isNotEmpty) ...buildCounter(),
+                    ],
+                  ),
+                  if (isExpanded)
+                    for (final subTask in task.subTasks)
+                      buildSubTask(context, tasksCubit, subTask),
+                ],
+              ),
             ),
           ),
         ),
@@ -85,6 +92,8 @@ class TaskItem extends StatelessWidget {
     return [
       Text(
         '$doneCount / ${task.subTasks.length}',
+        // Without this, an Arabic card shows 1 / 4 as 4 / 1.
+        textDirection: TextDirection.ltr,
         // In a completed task, the whole card is already faded.
         style: TextStyle(
           color: Colors.white.withValues(alpha: task.isDone ? 1 : .7),
@@ -104,7 +113,7 @@ class TaskItem extends StatelessWidget {
     SubTaskModel subTask,
   ) {
     return Padding(
-      padding: const EdgeInsets.only(left: 36, right: 8),
+      padding: const EdgeInsetsDirectional.only(start: 36, end: 8),
       child: Row(
         children: [
           buildCheckbox(
@@ -145,7 +154,6 @@ class TaskItem extends StatelessWidget {
   }) {
     return Text(
       text,
-      textDirection: getTextDirection(text),
       style: TextStyle(
         fontSize: fontSize,
         color: Colors.white.withValues(alpha: isFaded ? .6 : 1),

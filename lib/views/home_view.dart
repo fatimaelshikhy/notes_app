@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:notes_app/constants.dart';
 import 'package:notes_app/views/note_editor_view.dart';
 import 'package:notes_app/views/widgets/notes_view_body.dart';
+import 'package:notes_app/views/widgets/task_sheet.dart';
 import 'package:notes_app/views/widgets/tasks_view_body.dart';
 
 class HomeView extends StatefulWidget {
@@ -36,14 +37,13 @@ class _HomeViewState extends State<HomeView> {
       value: SystemUiOverlayStyle.light
           .copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
-        floatingActionButton: currentIndex == 0
-            ? FloatingActionButton(
-                backgroundColor: kPrimaryColor,
-                foregroundColor: Colors.black,
-                onPressed: openNoteEditor,
-                child: const Icon(Icons.add),
-              )
-            : null,
+        floatingActionButton: FloatingActionButton(
+          backgroundColor: kPrimaryColor,
+          foregroundColor: Colors.black,
+          onPressed:
+              currentIndex == 0 ? openNoteEditor : () => showTaskSheet(context),
+          child: const Icon(Icons.add),
+        ),
         // Builds both screens and shows one, so the hidden one keeps its state.
         body: IndexedStack(
           index: currentIndex,
@@ -55,6 +55,7 @@ class _HomeViewState extends State<HomeView> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: currentIndex,
           onDestinationSelected: changeScreen,
+          backgroundColor: kSurfaceColor,
           indicatorColor: kPrimaryColor,
           destinations: const [
             NavigationDestination(

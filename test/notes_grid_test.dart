@@ -82,6 +82,7 @@ void main() {
         matching: find.byType(NoteThemeBackground),
       ));
       expect(background.theme.id, themeId);
+      expect(background.imageAlignment, Alignment.bottomCenter);
       expect(tester.widget<Text>(find.text(title)).style!.color,
           getNoteTheme(themeId).textColor);
     }

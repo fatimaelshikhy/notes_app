@@ -75,7 +75,6 @@ void main() {
       await openTasks(tester);
       expect(find.text('No tasks yet'), findsOneWidget);
       expect(find.textContaining('Completed'), findsNothing);
-      expect(find.byType(FloatingActionButton), findsNothing);
     });
 
     testWidgets('a normal task has no counter and no arrow', (tester) async {
@@ -155,11 +154,34 @@ void main() {
       expect(find.text('No tasks yet'), findsOneWidget);
     });
 
-    testWidgets('Arabic text is written from right to left', (tester) async {
-      await addTask('شراء الخضرة');
+    testWidgets('an Arabic card is mirrored, and an English one is not',
+        (tester) async {
+      await addTask('شراء الخضرة', subTasks: ['طماطم', 'milk']);
+      await addTask('Gym');
       await openTasks(tester);
-      expect(tester.widget<Text>(find.text('شراء الخضرة')).textDirection,
-          TextDirection.rtl);
+      await tapTooltip(tester, 'Show subtasks');
+
+      double checkboxX(String text) {
+        final row =
+            find.ancestor(of: find.text(text), matching: find.byType(Row));
+        return tester
+            .getCenter(find.descendant(
+              of: row.first,
+              matching: find.byType(Checkbox),
+            ))
+            .dx;
+      }
+
+      double textX(String text) => tester.getCenter(find.text(text)).dx;
+
+      expect(checkboxX('Gym'), lessThan(textX('Gym')));
+      // The English subtask follows its Arabic task too.
+      for (final text in ['شراء الخضرة', 'طماطم', 'milk']) {
+        expect(checkboxX(text), greaterThan(textX(text)));
+      }
+      expect(checkboxX('طماطم'), lessThan(checkboxX('شراء الخضرة')));
+      expect(tester.widget<Text>(find.text('0 / 2')).textDirection,
+          TextDirection.ltr);
     });
 
     testWidgets('a card stays open after scrolling away and back',

@@ -45,7 +45,7 @@ class _NotesSearchFieldState extends State<NotesSearchField> {
           decoration: InputDecoration(
             hintText: 'Search notes',
             filled: true,
-            fillColor: Colors.white.withValues(alpha: .05),
+            fillColor: kSurfaceColor,
             prefixIcon: const Icon(Icons.search),
             suffixIcon: searchText.isEmpty
                 ? null

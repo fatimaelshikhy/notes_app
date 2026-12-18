@@ -48,7 +48,11 @@ class NoteItem extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          NoteThemeBackground(theme: theme),
+          NoteThemeBackground(
+            theme: theme,
+            // The trees, waves and clouds are at the bottom of the images.
+            imageAlignment: Alignment.bottomCenter,
+          ),
           Material(
             type: MaterialType.transparency,
             child: InkWell(
