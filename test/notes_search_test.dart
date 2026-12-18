@@ -7,6 +7,7 @@ import 'package:notes_app/constants.dart';
 import 'package:notes_app/cubits/notes_cubit/notes_cubit.dart';
 import 'package:notes_app/main.dart';
 import 'package:notes_app/models/note_model.dart';
+import 'package:notes_app/models/task_model.dart';
 
 NoteModel buildNote(String title, String subTitle) {
   return NoteModel(title: title, subTitle: subTitle, date: '18-12-2026');
@@ -20,7 +21,9 @@ void main() {
     tempDir = await Directory.systemTemp.createTemp('notes_search_test');
     Hive.init(tempDir.path);
     Hive.registerAdapter(NoteModelAdapter());
+    Hive.registerAdapter(TaskModelAdapter());
     notesBox = await Hive.openBox<NoteModel>(kNotesBox);
+    await Hive.openBox<TaskModel>(kTasksBox);
   });
 
   tearDownAll(() async {

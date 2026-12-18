@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:notes_app/constants.dart';
+import 'package:notes_app/views/note_editor_view.dart';
+import 'package:notes_app/views/widgets/notes_view_body.dart';
+import 'package:notes_app/views/widgets/tasks_view_body.dart';
+
+class HomeView extends StatefulWidget {
+  const HomeView({super.key});
+
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  // 0 is Notes, 1 is Tasks.
+  int currentIndex = 0;
+
+  void changeScreen(int index) {
+    // The keyboard must not stay open for a field on the hidden screen.
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => currentIndex = index);
+  }
+
+  void openNoteEditor() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const NoteEditorView()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Light status bar icons again, after a theme that uses dark ones.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light
+          .copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        floatingActionButton: currentIndex == 0
+            ? FloatingActionButton(
+                backgroundColor: kPrimaryColor,
+                foregroundColor: Colors.black,
+                onPressed: openNoteEditor,
+                child: const Icon(Icons.add),
+              )
+            : null,
+        // Builds both screens and shows one, so the hidden one keeps its state.
+        body: IndexedStack(
+          index: currentIndex,
+          children: const [
+            NotesViewBody(),
+            TasksViewBody(),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: currentIndex,
+          onDestinationSelected: changeScreen,
+          indicatorColor: kPrimaryColor,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.description_outlined),
+              selectedIcon: Icon(Icons.description, color: Colors.black),
+              label: 'Notes',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.check_box_outlined),
+              selectedIcon: Icon(Icons.check_box, color: Colors.black),
+              label: 'Tasks',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -7,16 +7,21 @@ import 'package:notes_app/cubits/notes_cubit/notes_cubit.dart';
 import 'package:notes_app/main.dart';
 import 'package:notes_app/models/note_model.dart';
 import 'package:notes_app/models/note_theme.dart';
+import 'package:notes_app/models/task_model.dart';
 import 'package:notes_app/views/widgets/note_item.dart';
 import 'package:notes_app/views/widgets/note_theme_background.dart';
 
 void main() {
   late Box<NoteModel> notesBox;
 
-  setUpAll(() => Hive.registerAdapter(NoteModelAdapter()));
+  setUpAll(() {
+    Hive.registerAdapter(NoteModelAdapter());
+    Hive.registerAdapter(TaskModelAdapter());
+  });
 
   setUp(() async {
     notesBox = await Hive.openBox<NoteModel>(kNotesBox, bytes: Uint8List(0));
+    await Hive.openBox<TaskModel>(kTasksBox, bytes: Uint8List(0));
   });
 
   tearDown(() => Hive.close());

@@ -7,9 +7,10 @@ import 'package:notes_app/models/sub_task_model.dart';
 import 'package:notes_app/models/task_model.dart';
 import 'package:notes_app/simple_bloc_observer.dart';
 
-import 'package:notes_app/views/notes_view.dart';
+import 'package:notes_app/views/home_view.dart';
 
 import 'cubits/notes_cubit/notes_cubit.dart';
+import 'cubits/tasks_cubit/tasks_cubit.dart';
 
 void main() async {
   await Hive.initFlutter();
@@ -29,12 +30,15 @@ class NotesApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-       create: (context) => NotesCubit(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => NotesCubit()),
+        BlocProvider(create: (context) => TasksCubit()),
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Poppins'),
-        home: const NotesView(),
+        home: const HomeView(),
       ),
     );
   }
