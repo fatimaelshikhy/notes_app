@@ -45,3 +45,26 @@
 ### حدود معروفة
 
 - في الوضع العرضي (landscape) والكيبورد مفتوح، المساحة الباقية ما تكفيش لعرض النتائج، وممكن يصير overflow. لازم يتسكر الكيبورد باش تظهر.
+
+## Phase 2: الـ themes وشاشة الكتابة والـ grid - `v1.2-themes`
+
+### الخطوة 1: الـ model وقائمة الـ themes
+
+**قبل:** `NoteModel` فيه 3 حقول في Hive (`title` و`subTitle` و`date`)، وكل الملاحظات بلون واحد.
+
+**بعد:**
+
+- حقل جديد `themeId` في index 4، وقيمته العادية `default`. الملاحظات المحفوظة من قبل تفتح عادي.
+- قائمة وحدة فيها 13 theme: واحد default، و6 صور، و6 gradients.
+- شكل الشاشات ما تغيّرش في هذي الخطوة.
+
+| الملف | التغيير |
+|---|---|
+| `lib/models/note_theme.dart` | جديد: `NoteTheme` و`kNoteThemes` و`getNoteTheme()` |
+| `lib/models/note_model.dart` | إضافة `themeId` |
+| `lib/models/note_model.g.dart` | تولّد من جديد بـ `build_runner` |
+| `pubspec.yaml` | تعريف `assets/themes/` |
+| `assets/themes/` | جديد: 6 صور |
+| `test/note_theme_test.dart` | جديد: 6 اختبارات |
+
+**الفائدة:** كل ملاحظة تقدر تحفظ شكلها، من غير ما تضيع الداتا القديمة.
