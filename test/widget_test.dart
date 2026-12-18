@@ -30,15 +30,15 @@ void main() {
     expect(find.byIcon(Icons.add), findsOneWidget);
   });
 
-  testWidgets('Tapping add opens the add-note bottom sheet',
+  testWidgets('Tapping add opens an empty note editor',
       (WidgetTester tester) async {
     await tester.pumpWidget(const NotesApp());
 
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
 
-    expect(find.text('title'), findsOneWidget);
-    expect(find.text('content'), findsOneWidget);
-    expect(find.text('Add'), findsOneWidget);
+    expect(find.text('Title'), findsOneWidget);
+    expect(find.text('Start typing'), findsOneWidget);
+    expect(find.byTooltip('Delete note'), findsNothing);
   });
 }

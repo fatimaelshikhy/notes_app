@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart' as intl;
 import 'package:notes_app/constants.dart';
 import 'package:notes_app/cubits/notes_cubit/notes_cubit.dart';
+import 'package:notes_app/helpers/text_direction.dart';
 
 class NotesSearchField extends StatefulWidget {
   const NotesSearchField({super.key});
@@ -38,10 +38,7 @@ class _NotesSearchFieldState extends State<NotesSearchField> {
           onChanged: notesCubit.searchNotes,
           onTapOutside: (event) => FocusScope.of(context).unfocus(),
           textInputAction: TextInputAction.search,
-          // Arabic text is written from right to left.
-          textDirection: intl.Bidi.detectRtlDirectionality(searchText)
-              ? TextDirection.rtl
-              : TextDirection.ltr,
+          textDirection: getTextDirection(searchText),
           cursorColor: kPrimaryColor,
           decoration: InputDecoration(
             hintText: 'Search notes',

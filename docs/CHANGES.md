@@ -68,3 +68,39 @@
 | `test/note_theme_test.dart` | جديد: 6 اختبارات |
 
 **الفائدة:** كل ملاحظة تقدر تحفظ شكلها، من غير ما تضيع الداتا القديمة.
+
+### الخطوة 2: شاشة الكتابة والـ theme picker
+
+**قبل:**
+
+- الإضافة في bottom sheet صغير، والتعديل في شاشة ثانية.
+- النص القديم يظهر كـ hint ويختفي مع الكتابة، وما ينفعش تتفضّى ملاحظة من محتواها.
+- الحذف يصير طول من غير تأكيد.
+- `AddNoteCubit` يضيف، والـ widgets تعدّل وتحذف من Hive مباشرة.
+
+**بعد:**
+
+- شاشة وحدة كاملة، `NoteEditorView`، للإضافة والتعديل، والنص القديم يتعدّل مباشرة.
+- اختيار theme من 13، ويتغير طول، ويتخزن مع الملاحظة عند الضغط على ✓.
+- تاريخ الملاحظة وعدد حروف المحتوى تحت العنوان.
+- تأكيد قبل الحذف، وقبل الخروج من غير حفظ.
+- الإضافة والتعديل والحذف كلهم في `NotesCubit`، ولو فشل الحفظ تظهر رسالة والنص ما يضيعش.
+- اتجاه الكتابة يتبع لغة النص، وزر `+` بلون `kPrimaryColor`.
+
+| الملف | التغيير |
+|---|---|
+| `lib/views/note_editor_view.dart` | جديد: شاشة الإضافة والتعديل |
+| `lib/views/widgets/note_theme_background.dart` | جديد: يرسم خلفية الـ theme |
+| `lib/views/widgets/theme_picker.dart` | جديد: شريط اختيار الـ theme |
+| `lib/views/widgets/confirm_dialog.dart` | جديد: dialog التأكيد |
+| `lib/helpers/text_direction.dart` | جديد: اتجاه النص |
+| `lib/cubits/notes_cubit/notes_cubit.dart` | إضافة `addNote` و`updateNote` و`deleteNote` |
+| `lib/views/notes_view.dart` | زر `+` يفتح الـ editor، وأيقونات status bar فاتحة |
+| `lib/views/widgets/note_item.dart` | يفتح الـ editor، ويحذف بتأكيد عن طريق الـ Cubit |
+| `lib/views/widgets/notes_search_field.dart` | يستعمل دالة اتجاه النص المشتركة |
+| `test/note_editor_test.dart` | جديد: 16 اختبار |
+| `test/widget_test.dart` | اختبار زر `+` يتبع الشاشة الجديدة |
+
+**انحذف:** مجلد `add_note_cubit`، و`edit_note_view.dart`، و`add_note_bottom_sheet.dart`، و`add_note_form.dart`، و`edit_view_body.dart`، و`custom_text_field.dart`، و`custom_button.dart`، و`custom_app_bar.dart`، و`custom_icon.dart`.
+
+**الفائدة:** مساحة كتابة أكبر، وما يضيعش نص بالغلط، ومكان واحد في الكود لكل عمليات الملاحظات.
