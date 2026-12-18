@@ -135,6 +135,54 @@ void main() {
     });
   });
 
+  group('when Hive cannot save a change', () {
+    late TaskModel task;
+    late DateTime reminder;
+
+    setUp(() async {
+      reminder = DateTime.now().add(const Duration(days: 1));
+      await cubit.addTask(
+        title: 'Shopping',
+        subTasks: [
+          SubTaskModel(title: 'milk', isDone: true),
+          SubTaskModel(title: 'bread'),
+        ],
+        reminder: reminder,
+      );
+      task = cubit.tasks!.first;
+      // A closed box refuses every change.
+      await Hive.box<TaskModel>(kTasksBox).close();
+    });
+
+    void expectUnchanged() {
+      expect(task.title, 'Shopping');
+      expect(task.isDone, isFalse);
+      expect(doneList(task), [true, false]);
+      expect(task.reminder, reminder);
+      expect(notifications.scheduled, hasLength(1));
+    }
+
+    test('an edited task keeps its old values', () async {
+      final isSaved = await cubit.updateTask(
+        task,
+        title: 'Market',
+        subTasks: [SubTaskModel(title: 'juice', isDone: true)],
+      );
+      expect(isSaved, isFalse);
+      expectUnchanged();
+    });
+
+    test('a completed task is active again', () async {
+      expect(await cubit.toggleTask(task), isFalse);
+      expectUnchanged();
+    });
+
+    test('a ticked subtask is not ticked any more', () async {
+      expect(await cubit.toggleSubTask(task, task.subTasks[1]), isFalse);
+      expectUnchanged();
+    });
+  });
+
   group('completion rules', () {
     test('a task without subtasks is completed, and then active again',
         () async {
@@ -433,6 +481,23 @@ void main() {
       expect(newNotifications.scheduled, {active.key: future});
       expect(newNotifications.permissionRequests, 0);
       await newCubit.close();
+    });
+
+    test('deleting a task while the app opens does not stop the others',
+        () async {
+      final first = await addReminder(future);
+      final second = await addReminder(future);
+      final third = await addReminder(future);
+      final ids = [first.key, third.key];
+
+      // The second task is deleted while the first one is being scheduled.
+      notifications.scheduled.clear();
+      notifications.onSchedule = () async {
+        notifications.onSchedule = null;
+        await cubit.deleteTask(second);
+      };
+      await cubit.rescheduleReminders();
+      expect(notifications.scheduled.keys, ids);
     });
   });
 }

@@ -1,6 +1,6 @@
 # سجل التغييرات
 
-المقارنة في هذا الملف مع الـ tag `baseline`، وهو النسخة اللي قبل الميزات الجديدة.
+المقارنة في هذا الملف مع الـ tag `baseline`، وهو النظام الموجود قبل التطوير.
 
 ## Phase 1: البحث (Maintenance) - `v1.1-search`
 
@@ -314,3 +314,37 @@
 | `docs/screenshots/` | 4 صور جديدة للتذكير، وباقي الصور بالخلفية الجديدة |
 
 **الفائدة:** المستخدم يقدر يحط تذكير لأي مهمة، ويوصله حتى والتطبيق مسكّر.
+
+## Phase 5: المراجعة الأخيرة والوثائق - `v1.5-final`
+
+### الخطوة 1: إصلاحات وتنظيف واسم التطبيق
+
+**قبل:**
+
+- لو Hive فشل في حفظ تعديل، الملاحظة أو المهمة تقعد في الذاكرة بالقيم الجديدة، مع إنها مش محفوظة.
+- لو مهمة انحذفت أثناء إعادة جدولة التذكيرات عند فتح التطبيق، يصير خطأ وباقي التذكيرات ما تتجدولش.
+- 3 packages موجودة ومش مستعملة، والتطبيق يظهر في التليفون باسم `notes_app`.
+
+**بعد:**
+
+- لو الحفظ فشل، القيم القديمة ترجع، فالذاكرة تقعد زي اللي في Hive.
+- المهمة المحذوفة تتخطى، وباقي التذكيرات تتجدول عادي.
+- انحذفت `font_awesome_flutter` و`modal_progress_hud_nsn` و`cupertino_icons`.
+- التطبيق يظهر باسم `Notes`. الـ `applicationId` ما تغيّرش، فالداتا تقعد.
+- تنظيف صغير: imports بشكل واحد، `final` بدل `var`، `super.initState()` أول سطر، ووصف التطبيق في `pubspec.yaml`.
+
+| الملف | التغيير |
+|---|---|
+| `lib/cubits/notes_cubit/notes_cubit.dart` | `updateNote` يرجّع القيم القديمة لو الحفظ فشل |
+| `lib/cubits/tasks_cubit/tasks_cubit.dart` | نفس الشي في `updateTask` و`toggleTask` و`toggleSubTask`، وفحص `isInBox` في `rescheduleReminders` |
+| `lib/models/note_model.dart` | comment على `subTitle` |
+| `lib/views/widgets/notes_view_body.dart` و`tasks_view_body.dart` | ترتيب `initState` والـ imports |
+| `lib/main.dart` و`lib/views/widgets/notes_grid_view.dart` | الـ imports |
+| `pubspec.yaml` و`pubspec.lock` | حذف 3 packages، والوصف |
+| `android/app/src/main/AndroidManifest.xml` | اسم التطبيق |
+| `test/notes_cubit_test.dart` | جديد: اختبار واحد |
+| `test/tasks_cubit_test.dart` و`test/fake_notification_service.dart` | 4 اختبارات جديدة |
+
+ما تغيّر شكل الداتا في Hive.
+
+**الفائدة:** الشاشة ما تعرضش شي مش محفوظ، والتذكيرات ما توقفش بسبب مهمة محذوفة، والمشروع أنظف.

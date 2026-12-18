@@ -1,5 +1,5 @@
 name: notes_app
-description: "A new Flutter project."
+description: "A notes and tasks app with note themes, search and reminders."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -29,18 +29,15 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   bloc: ^8.1.4
-  cupertino_icons: ^1.0.8
   flutter:
     sdk: flutter
   flutter_bloc: ^8.1.1
   flutter_local_notifications: ^22.3.3
   flutter_timezone: ^5.1.1
-  font_awesome_flutter: ^11.0.0
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   intl: ^0.20.3
   meta: ^1.19.0
-  modal_progress_hud_nsn: ^0.5.1
   timezone: ^0.11.2
 
 dev_dependencies:

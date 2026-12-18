@@ -7,6 +7,7 @@ part 'note_model.g.dart';
 class NoteModel extends HiveObject {
   @HiveField(0)
   String title;
+  // The content of the note.
   @HiveField(1)
   String subTitle;
   @HiveField(2)

@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:notes_app/cubits/tasks_cubit/tasks_cubit.dart';
 import 'package:notes_app/models/task_model.dart';
-
-import 'task_item.dart';
+import 'package:notes_app/views/widgets/task_item.dart';
 
 class TasksViewBody extends StatefulWidget {
   const TasksViewBody({super.key});
@@ -21,8 +20,8 @@ class _TasksViewBodyState extends State<TasksViewBody> {
 
   @override
   void initState() {
-    BlocProvider.of<TasksCubit>(context).fetchAllTasks();
     super.initState();
+    BlocProvider.of<TasksCubit>(context).fetchAllTasks();
     // A reminder may pass while the app is in the background, so the cards
     // are built again when the user comes back.
     lifecycleListener = AppLifecycleListener(onResume: () => setState(() {}));

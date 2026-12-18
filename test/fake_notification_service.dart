@@ -15,6 +15,9 @@ class FakeNotificationService implements NotificationService {
   void Function()? onRequestPermission;
   void Function()? onCancel;
 
+  // Waits for this before scheduling.
+  Future<void> Function()? onSchedule;
+
   @override
   Future<void> init() async {}
 
@@ -31,6 +34,7 @@ class FakeNotificationService implements NotificationService {
     required String title,
     required DateTime dateTime,
   }) async {
+    await onSchedule?.call();
     if (!canSchedule) return false;
     scheduled[id] = dateTime;
     titles[id] = title;

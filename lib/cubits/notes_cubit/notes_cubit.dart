@@ -16,7 +16,7 @@ class NotesCubit extends Cubit<NotesState> {
   String searchText = '';
 
   void fetchAllNotes() {
-    var notesBox = Hive.box<NoteModel>(kNotesBox);
+    final notesBox = Hive.box<NoteModel>(kNotesBox);
 
     // Hive keeps the order of adding, so the newest note is the last one.
     notes = notesBox.values.toList().reversed.toList();
@@ -31,7 +31,7 @@ class NotesCubit extends Cubit<NotesState> {
     required String themeId,
   }) async {
     try {
-      var notesBox = Hive.box<NoteModel>(kNotesBox);
+      final notesBox = Hive.box<NoteModel>(kNotesBox);
       await notesBox.add(NoteModel(
         title: title,
         subTitle: subTitle,
@@ -52,15 +52,22 @@ class NotesCubit extends Cubit<NotesState> {
     required String subTitle,
     required String themeId,
   }) async {
+    final oldTitle = note.title;
+    final oldSubTitle = note.subTitle;
+    final oldThemeId = note.themeId;
+    note.title = title;
+    note.subTitle = subTitle;
+    note.themeId = themeId;
     try {
-      note.title = title;
-      note.subTitle = subTitle;
-      note.themeId = themeId;
       await note.save();
       fetchAllNotes();
       return true;
     } catch (error, stackTrace) {
       addError(error, stackTrace);
+      // Not saved, so the note goes back to the values that are in Hive.
+      note.title = oldTitle;
+      note.subTitle = oldSubTitle;
+      note.themeId = oldThemeId;
       return false;
     }
   }

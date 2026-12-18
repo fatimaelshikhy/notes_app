@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../../cubits/notes_cubit/notes_cubit.dart';
-import 'notes_grid_view.dart';
-import 'notes_search_field.dart';
+import 'package:notes_app/cubits/notes_cubit/notes_cubit.dart';
+import 'package:notes_app/views/widgets/notes_grid_view.dart';
+import 'package:notes_app/views/widgets/notes_search_field.dart';
 
 class NotesViewBody extends StatefulWidget {
   const NotesViewBody({super.key});
@@ -15,8 +14,8 @@ class NotesViewBody extends StatefulWidget {
 class _NotesViewBodyState extends State<NotesViewBody> {
   @override
   void initState() {
-    BlocProvider.of<NotesCubit>(context).fetchAllNotes();
     super.initState();
+    BlocProvider.of<NotesCubit>(context).fetchAllNotes();
   }
 
   @override

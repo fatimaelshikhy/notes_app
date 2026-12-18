@@ -23,7 +23,7 @@ class TasksCubit extends Cubit<TasksState> {
       (tasks ?? []).where((task) => task.isDone).toList();
 
   void fetchAllTasks() {
-    var tasksBox = Hive.box<TaskModel>(kTasksBox);
+    final tasksBox = Hive.box<TaskModel>(kTasksBox);
 
     // Hive keeps the order of adding, so the newest task is the last one.
     tasks = tasksBox.values.toList().reversed.toList();
@@ -33,11 +33,15 @@ class TasksCubit extends Cubit<TasksState> {
   /// Called when the app opens, because Force stop removes the notifications.
   Future<void> rescheduleReminders() async {
     for (final task in Hive.box<TaskModel>(kTasksBox).values.toList()) {
-      if (_isReminderPending(task)) await _schedule(task.key, task);
+      // A task deleted during this loop has no key any more.
+      if (task.isInBox && _isReminderPending(task)) {
+        await _schedule(task.key, task);
+      }
     }
   }
 
   // The next five methods return true if Hive saved the change.
+  // If not, the task goes back to the values that are in Hive.
   // A problem with the reminder is sent as TasksReminderProblem.
 
   Future<bool> addTask({
@@ -76,11 +80,23 @@ class TasksCubit extends Cubit<TasksState> {
     if (title.trim().isEmpty && newSubTasks.isEmpty) return false;
 
     final isNewReminder = reminder != null && reminder != task.reminder;
+    final oldTitle = task.title;
+    final oldSubTasks = task.subTasks;
+    final oldReminder = task.reminder;
+    final oldIsDone = task.isDone;
+
     task.title = _titleOrDefault(title);
     task.subTasks = newSubTasks;
     task.reminder = reminder;
     _updateIsDone(task);
-    return _saveTask(task, isNewReminder: isNewReminder);
+    final isSaved = await _saveTask(task, isNewReminder: isNewReminder);
+    if (!isSaved) {
+      task.title = oldTitle;
+      task.subTasks = oldSubTasks;
+      task.reminder = oldReminder;
+      task.isDone = oldIsDone;
+    }
+    return isSaved;
   }
 
   Future<bool> deleteTask(TaskModel task) async {
@@ -101,19 +117,37 @@ class TasksCubit extends Cubit<TasksState> {
   }
 
   /// All the subtasks follow their task.
-  Future<bool> toggleTask(TaskModel task) {
+  Future<bool> toggleTask(TaskModel task) async {
+    final oldIsDone = task.isDone;
+    final doneSubTasks =
+        task.subTasks.where((subTask) => subTask.isDone).toList();
+
     task.isDone = !task.isDone;
     for (final subTask in task.subTasks) {
       subTask.isDone = task.isDone;
     }
-    return _saveTask(task);
+    final isSaved = await _saveTask(task);
+    if (!isSaved) {
+      task.isDone = oldIsDone;
+      for (final subTask in task.subTasks) {
+        subTask.isDone = doneSubTasks.contains(subTask);
+      }
+    }
+    return isSaved;
   }
 
   /// The task follows its subtasks.
-  Future<bool> toggleSubTask(TaskModel task, SubTaskModel subTask) {
+  Future<bool> toggleSubTask(TaskModel task, SubTaskModel subTask) async {
+    final oldIsDone = task.isDone;
+
     subTask.isDone = !subTask.isDone;
     _updateIsDone(task);
-    return _saveTask(task);
+    final isSaved = await _saveTask(task);
+    if (!isSaved) {
+      subTask.isDone = !subTask.isDone;
+      task.isDone = oldIsDone;
+    }
+    return isSaved;
   }
 
   // Saves the task together with all its subtasks.
