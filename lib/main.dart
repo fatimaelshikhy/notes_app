@@ -5,6 +5,7 @@ import 'package:notes_app/constants.dart';
 import 'package:notes_app/models/note_model.dart';
 import 'package:notes_app/models/sub_task_model.dart';
 import 'package:notes_app/models/task_model.dart';
+import 'package:notes_app/services/notification_service.dart';
 import 'package:notes_app/simple_bloc_observer.dart';
 
 import 'package:notes_app/views/home_view.dart';
@@ -21,6 +22,8 @@ void main() async {
   Hive.registerAdapter(SubTaskModelAdapter());
   await Hive.openBox<NoteModel>(kNotesBox);
   await Hive.openBox<TaskModel>(kTasksBox);
+
+  await NotificationService().init();
 
   runApp(const NotesApp());
 }

@@ -232,3 +232,31 @@
 | `test/widget_test.dart` | اختبار جديد للألوان |
 
 **الفائدة:** ألوان التطبيق متناسقة ومن مكان واحد.
+
+## Phase 4: تذكير اختياري للمهمة - `v1.4-reminders`
+
+### الخطوة 1: الـ packages وإعداد Android و`NotificationService`
+
+**قبل:** التطبيق ما يقدرش يبعث إشعارات.
+
+**بعد:**
+
+- 3 packages: `flutter_local_notifications` و`timezone` و`flutter_timezone`.
+- `NotificationService` فيه كل كود الإشعارات: التجهيز، طلب الإذن، الجدولة، والإلغاء.
+- الموعد دقيق لو Android يسمح، ولو لا يتجدول كموعد غير دقيق.
+- خطأ في الإشعارات ما يوقفش التطبيق.
+- شكل الشاشات ما تغيّرش، وما يطلب أي إذن، لأن الـ service مازال مش مربوط بالمهام.
+
+| الملف | التغيير |
+|---|---|
+| `pubspec.yaml` و`pubspec.lock` | الـ 3 packages |
+| `lib/services/notification_service.dart` | جديد: كل كود الإشعارات |
+| `lib/main.dart` | تجهيز الـ service قبل فتح التطبيق |
+| `android/app/build.gradle.kts` | تفعيل desugaring |
+| `android/app/src/main/AndroidManifest.xml` | 4 أذونات و2 receivers |
+| `android/app/src/main/res/drawable/ic_notification.xml` | جديد: أيقونة الإشعار |
+| `android/app/src/main/res/raw/keep.xml` | جديد: يحافظ على الأيقونة في الـ release |
+| ملفات `generated_plugin` في `linux` و`macos` و`windows` | Flutter سجّل فيها الـ packages |
+| `test/notification_service_test.dart` | جديد: 5 اختبارات |
+
+**الفائدة:** أساس التذكير جاهز ومجرّب قبل ربطه بالمهام، وكله في ملف واحد.
