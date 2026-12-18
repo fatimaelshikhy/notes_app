@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive_flutter/adapters.dart';
 import 'package:notes_app/constants.dart';
 import 'package:notes_app/models/note_model.dart';
+import 'package:notes_app/models/sub_task_model.dart';
+import 'package:notes_app/models/task_model.dart';
 import 'package:notes_app/simple_bloc_observer.dart';
 
 import 'package:notes_app/views/notes_view.dart';
@@ -14,7 +16,10 @@ void main() async {
 
   Bloc.observer = SimpleBlocObserver();
   Hive.registerAdapter(NoteModelAdapter());
+  Hive.registerAdapter(TaskModelAdapter());
+  Hive.registerAdapter(SubTaskModelAdapter());
   await Hive.openBox<NoteModel>(kNotesBox);
+  await Hive.openBox<TaskModel>(kTasksBox);
 
   runApp(const NotesApp());
 }

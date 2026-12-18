@@ -136,3 +136,26 @@
 | `test/notes_search_test.dart` و`note_editor_test.dart` | يتبعوا الترتيب والكرت الجديد |
 
 **الفائدة:** ملاحظات أكثر في الشاشة الوحدة، وكل ملاحظة تتعرف من شكلها، والأحدث قدام المستخدم طول.
+
+## Phase 3: المهام والـ subtasks - `v1.3-tasks`
+
+### الخطوة 1: الـ models و`TasksCubit`
+
+**قبل:** التطبيق فيه ملاحظات بس، وbox واحد في Hive.
+
+**بعد:**
+
+- `TaskModel` و`SubTaskModel` في box جديد، `tasks_box`. الـ subtasks يتخزنوا داخل مهمتهم.
+- `TasksCubit` فيه كل عمليات المهام وقواعد الإكمال.
+- شكل الشاشات ما تغيّرش في هذي الخطوة.
+
+| الملف | التغيير |
+|---|---|
+| `lib/models/task_model.dart` و`task_model.g.dart` | جديد: المهمة (typeId 1) |
+| `lib/models/sub_task_model.dart` و`sub_task_model.g.dart` | جديد: الـ subtask (typeId 2) |
+| `lib/cubits/tasks_cubit/` | جديد: `TasksCubit` والـ states |
+| `lib/constants.dart` | إضافة `kTasksBox` |
+| `lib/main.dart` | تسجيل الـ adapters وفتح `tasks_box` |
+| `test/tasks_cubit_test.dart` | جديد: 14 اختبار |
+
+**الفائدة:** أساس ميزة المهام جاهز ومجرّب قبل بناء الشاشة، وداتا الملاحظات ما تأثرتش.
