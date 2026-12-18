@@ -1,15 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:notes_app/constants.dart';
 import 'package:notes_app/cubits/notes_cubit/notes_cubit.dart';
+import 'package:notes_app/helpers/text_direction.dart';
 import 'package:notes_app/models/note_model.dart';
+import 'package:notes_app/models/note_theme.dart';
 import 'package:notes_app/views/note_editor_view.dart';
 import 'package:notes_app/views/widgets/confirm_dialog.dart';
+import 'package:notes_app/views/widgets/note_theme_background.dart';
 
 class NoteItem extends StatelessWidget {
   const NoteItem({super.key, required this.note});
 
   final NoteModel note;
+
+  void openNote(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => NoteEditorView(note: note)),
+    );
+  }
 
   Future<void> deleteNote(BuildContext context) async {
     final notesCubit = BlocProvider.of<NotesCubit>(context);
@@ -32,65 +41,62 @@ class NoteItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) {
-            return NoteEditorView(
-              note: note,
-            );
-          }),
-        );
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: kNoteColor,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        padding: const EdgeInsets.only(left: 16, top: 24, bottom: 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            ListTile(
-              title: Text(
-                note.title,
-                style: const TextStyle(
-                  fontSize: 26,
-                  color: Colors.black,
-                ),
-              ),
-              subtitle: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  note.subTitle,
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: Colors.black.withValues(alpha: .4),
-                  ),
-                ),
-              ),
-              trailing: IconButton(
-                onPressed: () => deleteNote(context),
-                icon: const Icon(
-                  Icons.delete,
-                  color: Colors.black,
-                  size: 30,
-                ),
+    final theme = getNoteTheme(note.themeId);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          NoteThemeBackground(theme: theme),
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: () => openNote(context),
+              onLongPress: () => deleteNote(context),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: buildTexts(theme),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Text(
-                note.date,
-                style: TextStyle(
-                  color: Colors.black.withValues(alpha: .4),
-                ),
-              ),
-            )
-          ],
-        ),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget buildTexts(NoteTheme theme) {
+    final title = note.title.trim();
+    final content = note.subTitle.trim();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title.isNotEmpty) ...[
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textDirection: getTextDirection(title),
+            style: TextStyle(fontSize: 18, color: theme.textColor),
+          ),
+          const SizedBox(height: 4),
+        ],
+        Expanded(
+          child: Text(
+            content.isEmpty ? 'No text' : content,
+            maxLines: title.isEmpty ? 3 : 2,
+            overflow: TextOverflow.ellipsis,
+            textDirection: getTextDirection(content),
+            style: TextStyle(fontSize: 14, color: theme.fadedTextColor),
+          ),
+        ),
+        Text(
+          note.date,
+          maxLines: 1,
+          style: TextStyle(fontSize: 12, color: theme.fadedTextColor),
+        ),
+      ],
     );
   }
 }

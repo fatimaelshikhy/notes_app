@@ -94,7 +94,7 @@ void main() {
       await notesBox.add(buildNote('Shop hours', '9 to 5'));
       await notesBox.add(buildNote('Gym', 'Monday'));
       cubit.fetchAllNotes();
-      expect(foundTitles(), ['Shopping', 'Shop hours']);
+      expect(foundTitles(), ['Shop hours', 'Shopping']);
 
       final note = notesBox.getAt(0)!;
       note.title = 'Market';
@@ -162,7 +162,7 @@ void main() {
 
       // The keyboard starts at 800 - 300 = 500.
       expect(
-        tester.getBottomLeft(find.byType(ListView)).dy,
+        tester.getBottomLeft(find.byType(CustomScrollView)).dy,
         lessThanOrEqualTo(500),
       );
     });

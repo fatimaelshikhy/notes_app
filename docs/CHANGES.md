@@ -44,7 +44,7 @@
 
 ### حدود معروفة
 
-- في الوضع العرضي (landscape) والكيبورد مفتوح، المساحة الباقية ما تكفيش لعرض النتائج، وممكن يصير overflow. لازم يتسكر الكيبورد باش تظهر.
+- في الوضع العرضي (landscape) والكيبورد مفتوح، المساحة الباقية ما تكفيش لعرض النتائج، وممكن يصير overflow. لازم يتسكر الكيبورد باش تظهر. **انحلت في Phase 2، الخطوة 3.**
 
 ## Phase 2: الـ themes وشاشة الكتابة والـ grid - `v1.2-themes`
 
@@ -104,3 +104,35 @@
 **انحذف:** مجلد `add_note_cubit`، و`edit_note_view.dart`، و`add_note_bottom_sheet.dart`، و`add_note_form.dart`، و`edit_view_body.dart`، و`custom_text_field.dart`، و`custom_button.dart`، و`custom_app_bar.dart`، و`custom_icon.dart`.
 
 **الفائدة:** مساحة كتابة أكبر، وما يضيعش نص بالغلط، ومكان واحد في الكود لكل عمليات الملاحظات.
+
+### الخطوة 3: grid الملاحظات
+
+**قبل:**
+
+- list بعمود واحد، وكل الكروت زرقاء، والأقدم أولاً.
+- زر حذف ظاهر على كل كرت.
+- العنوان والبحث ثابتين فوق، فما يقعدش مكان للنتائج والتليفون بالعرض والكيبورد مفتوح.
+
+**بعد:**
+
+- grid بعمودين، والأحدث أولاً، والملاحظة المعدّلة تقعد في مكانها.
+- كل كرت بخلفية الـ theme متاع ملاحظته، ونصه بلون واضح عليها.
+- ملاحظة من غير محتوى تعرض `No text`.
+- الحذف بالضغط المطوّل، مع تأكيد.
+- العنوان والبحث ينزلوا مع الملاحظات، فممكن الوصول للنتائج في الوضع العرضي.
+- الكيبورد ما عادش يتفتح وحده بعد الرجوع من ملاحظة انفتحت من نتائج البحث.
+- شريط النظام السفلي ياخذ لون الـ theme داخل الـ editor، ويرجع أسود في الشاشة الرئيسية.
+
+| الملف | التغيير |
+|---|---|
+| `lib/views/widgets/notes_grid_view.dart` | كان `notes_list_view.dart`: grid بدل list |
+| `lib/views/widgets/note_item.dart` | كرت جديد بخلفية الـ theme |
+| `lib/views/widgets/notes_view_body.dart` | `CustomScrollView` بدل `Column` |
+| `lib/cubits/notes_cubit/notes_cubit.dart` | الأحدث أولاً |
+| `lib/views/widgets/notes_search_field.dart` | إصلاح رجوع الكيبورد |
+| `lib/views/note_editor_view.dart` و`theme_picker.dart` | لون شريط النظام السفلي |
+| `lib/constants.dart` | حذف `kNoteColor` |
+| `test/notes_grid_test.dart` | جديد: 7 اختبارات |
+| `test/notes_search_test.dart` و`note_editor_test.dart` | يتبعوا الترتيب والكرت الجديد |
+
+**الفائدة:** ملاحظات أكثر في الشاشة الوحدة، وكل ملاحظة تتعرف من شكلها، والأحدث قدام المستخدم طول.

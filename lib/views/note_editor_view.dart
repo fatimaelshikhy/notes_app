@@ -173,6 +173,13 @@ class _NoteEditorViewState extends State<NoteEditorView> {
 
   AppBar buildAppBar() {
     final isLightText = theme.textColor.computeLuminance() > .5;
+    // The system bar at the bottom continues the strip, or the background.
+    final bottomBarColor = isPickerOpen
+        ? getPickerColor(theme)
+        : Color.alphaBlend(
+            Colors.black.withValues(alpha: theme.overlayOpacity),
+            theme.bottomColor ?? theme.color,
+          );
 
     return AppBar(
       backgroundColor: Colors.transparent,
@@ -181,7 +188,12 @@ class _NoteEditorViewState extends State<NoteEditorView> {
       systemOverlayStyle: (isLightText
               ? SystemUiOverlayStyle.light
               : SystemUiOverlayStyle.dark)
-          .copyWith(statusBarColor: Colors.transparent),
+          .copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: bottomBarColor,
+        systemNavigationBarIconBrightness:
+            isLightText || isPickerOpen ? Brightness.light : Brightness.dark,
+      ),
       actions: [
         IconButton(
           onPressed: togglePicker,

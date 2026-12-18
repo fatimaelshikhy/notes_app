@@ -3,6 +3,11 @@ import 'package:notes_app/constants.dart';
 import 'package:notes_app/models/note_theme.dart';
 import 'package:notes_app/views/widgets/note_theme_background.dart';
 
+/// A darker shade of [theme], for the background of the strip.
+Color getPickerColor(NoteTheme theme) {
+  return Color.lerp(theme.color, Colors.black, .55)!;
+}
+
 class ThemePicker extends StatelessWidget {
   const ThemePicker({
     super.key,
@@ -16,8 +21,7 @@ class ThemePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      // A darker shade of the selected theme.
-      color: Color.lerp(selectedTheme.color, Colors.black, .55)!,
+      color: getPickerColor(selectedTheme),
       child: SafeArea(
         top: false,
         child: SizedBox(

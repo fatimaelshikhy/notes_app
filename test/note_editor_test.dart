@@ -208,7 +208,7 @@ void main() {
       await openSavedNote(tester);
       await pressBack(tester);
 
-      await tester.tap(find.byIcon(Icons.delete));
+      await tester.longPress(find.text('Shopping'));
       await tester.pumpAndSettle();
       expect(notesBox.length, 1);
       await tester.tap(find.text('Delete'));
@@ -314,15 +314,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('status bar icons follow the theme, then return to light',
+  testWidgets('system bars follow the theme, then return to normal',
       (tester) async {
     await openNewNote(tester);
     await tapTooltip(tester, 'Change theme');
     await tester.tap(find.byKey(const ValueKey('sky')));
     await tester.pumpAndSettle();
     expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.dark);
+    expect(SystemChrome.latestStyle!.systemNavigationBarColor,
+        getPickerColor(getNoteTheme('sky')));
+
+    await tapTooltip(tester, 'Change theme');
+    expect(SystemChrome.latestStyle!.systemNavigationBarColor,
+        getNoteTheme('sky').color);
 
     await pressBack(tester);
     expect(SystemChrome.latestStyle!.statusBarIconBrightness, Brightness.light);
+    expect(SystemChrome.latestStyle!.systemNavigationBarColor,
+        SystemUiOverlayStyle.light.systemNavigationBarColor);
   });
 }

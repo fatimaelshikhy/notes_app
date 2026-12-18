@@ -36,7 +36,9 @@ class _NotesSearchFieldState extends State<NotesSearchField> {
         return TextField(
           controller: controller,
           onChanged: notesCubit.searchNotes,
-          onTapOutside: (event) => FocusScope.of(context).unfocus(),
+          onTapOutside: (event) {
+            FocusManager.instance.primaryFocus?.unfocus();
+          },
           textInputAction: TextInputAction.search,
           textDirection: getTextDirection(searchText),
           cursorColor: kPrimaryColor,

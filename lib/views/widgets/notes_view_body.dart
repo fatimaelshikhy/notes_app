@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../cubits/notes_cubit/notes_cubit.dart';
-import 'notes_list_view.dart';
+import 'notes_grid_view.dart';
 import 'notes_search_field.dart';
 
 class NotesViewBody extends StatefulWidget {
@@ -13,37 +13,33 @@ class NotesViewBody extends StatefulWidget {
 }
 
 class _NotesViewBodyState extends State<NotesViewBody> {
-
   @override
   void initState() {
-   BlocProvider.of<NotesCubit>(context).fetchAllNotes();
+    BlocProvider.of<NotesCubit>(context).fetchAllNotes();
     super.initState();
   }
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        children: const [
-          SizedBox(
-            height: 50,
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Notes',
-              style: TextStyle(
-                fontSize: 28,
+    return const SafeArea(
+      bottom: false,
+      // The title, the search field and the notes scroll together.
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(24, 24, 24, 16),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Notes', style: TextStyle(fontSize: 28)),
+                  SizedBox(height: 16),
+                  NotesSearchField(),
+                ],
               ),
             ),
           ),
-          SizedBox(
-            height: 16,
-          ),
-          NotesSearchField(),
-          Expanded(
-            child: NotesListView(),
-          ),
+          NotesGridView(),
         ],
       ),
     );

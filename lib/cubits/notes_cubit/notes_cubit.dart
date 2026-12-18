@@ -11,14 +11,15 @@ part 'notes_state.dart';
 class NotesCubit extends Cubit<NotesState> {
   NotesCubit() : super(NotesInitial());
 
-  // All the notes, exactly as they are saved in Hive.
+  // All the notes, newest first.
   List<NoteModel>? notes;
   String searchText = '';
 
   void fetchAllNotes() {
     var notesBox = Hive.box<NoteModel>(kNotesBox);
 
-    notes = notesBox.values.toList();
+    // Hive keeps the order of adding, so the newest note is the last one.
+    notes = notesBox.values.toList().reversed.toList();
     emit(NotesSuccess());
   }
 
