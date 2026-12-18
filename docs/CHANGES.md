@@ -260,3 +260,28 @@
 | `test/notification_service_test.dart` | جديد: 5 اختبارات |
 
 **الفائدة:** أساس التذكير جاهز ومجرّب قبل ربطه بالمهام، وكله في ملف واحد.
+
+### الخطوة 2: التذكير في `TaskModel` و`TasksCubit`
+
+**قبل:** `NotificationService` موجود، لكن المهام ما تعرفاش.
+
+**بعد:**
+
+- المهمة فيها حقل `reminder` اختياري، والمهام القديمة تفتح وهو `null`.
+- بعد كل حفظ، `TasksCubit` يلغي الإشعار القديم، ويجدول واحد جديد لو المهمة نشطة ووقتها في المستقبل.
+- الإكمال يلغي الإشعار، ورجوع المهمة نشطة يرجّعه لو الوقت مازال. الحذف يلغيه قبل حذف المهمة.
+- المهمة تتحفظ قبل طلب الإذن والجدولة، ومشكلة التذكير تمشي في state بروحها: `TasksReminderProblem`.
+- عند فتح التطبيق تتجدول التذكيرات الجاية من جديد.
+- شكل الشاشات ما تغيّرش. زر التذكير والرسائل يجوا في الخطوة 3.
+
+| الملف | التغيير |
+|---|---|
+| `lib/models/task_model.dart` و`task_model.g.dart` | حقل `reminder` |
+| `lib/cubits/tasks_cubit/tasks_cubit.dart` | قواعد التذكير |
+| `lib/cubits/tasks_cubit/tasks_state.dart` | `TasksReminderProblem` |
+| `lib/main.dart` | تمرير الـ service لـ `TasksCubit`، وإعادة الجدولة عند الفتح |
+| `test/fake_notification_service.dart` | جديد: service وهمي للاختبارات |
+| `test/tasks_cubit_test.dart` | 18 اختبار جديد |
+| باقي الاختبارات اللي تفتح `NotesApp` | تمرير الـ service الوهمي |
+
+**الفائدة:** كل قواعد التذكير في مكان واحد، ومجرّبة قبل الواجهة.

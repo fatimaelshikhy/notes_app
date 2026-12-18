@@ -144,13 +144,14 @@ tasks_box                         مواعيد Android
 
 ```dart
 Future<bool> deleteTask(TaskModel task) async {
-  await notificationService.cancel(task.key);   // أولاً
-  await task.delete();                          // بعدها
+  final int id = task.key;
+  await notificationService.cancel(id);   // أولاً
+  await task.delete();                    // بعدها
   ...
 }
 ```
 
-لو Hive فشل في الحذف، المهمة مازالت موجودة، فنرجّعوا تذكيرها بنفس القاعدة اللي تحت.
+لو Hive فشل في الحذف، المهمة مازالت موجودة، فنرجّعوا تذكيرها لو هي نشطة ووقتها في المستقبل. نستعملوا `id` المحفوظ في المتغير، لأن Hive يقدر يرجّع المهمة بعد الفشل من غير `key`.
 
 ## 7. قاعدة التذكير في `TasksCubit`
 
@@ -159,14 +160,14 @@ Future<bool> deleteTask(TaskModel task) async {
 ```dart
 // الموعد يكون موجود بس لو المهمة نشطة ووقتها في المستقبل.
 Future<void> _updateNotification(TaskModel task) async {
-  final reminder = task.reminder;
-  if (task.isDone || reminder == null || !reminder.isAfter(DateTime.now())) {
-    await notificationService.cancel(task.key);
-    return;
-  }
+  final int id = task.key;
+  await notificationService.cancel(id);      // نحّي القديم ديما
+  if (!_isReminderPending(task)) return;     // مكتملة، أو من غير تذكير، أو وقتها فات
   // طلب الإذن، ثم الجدولة
 }
 ```
+
+نلغوا القديم في الأول ديما، باش لو الوقت تغيّر والجدولة الجديدة فشلت، ما يوصلش إشعار بالوقت القديم.
 
 | شن صار | التذكير |
 |---|---|
@@ -182,7 +183,7 @@ Future<void> _updateNotification(TaskModel task) async {
 
 ### إعادة الجدولة عند فتح التطبيق
 
-عند فتح التطبيق، نطبقوا القاعدة على المهام اللي عندها تذكير، من غير طلب إذن. لو الموعد موجود، يتبدل بنفسه. السبب: `Force stop` يمسح المواعيد (القسم 12)، وهكي يرجعوا أول ما يتفتح التطبيق.
+عند فتح التطبيق، نجدولوا المهام النشطة اللي وقتها في المستقبل، من غير طلب إذن. الباقي ما نلمسوهش، لأن الإلغاء يمسح حتى إشعار ظاهر والمستخدم مازال ما شافاش. لو الموعد موجود، يتبدل بنفسه. السبب: `Force stop` يمسح المواعيد (القسم 12)، وهكي يرجعوا أول ما يتفتح التطبيق.
 
 ## 8. لو الإذن مرفوض، أو الجدولة فشلت
 

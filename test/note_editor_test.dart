@@ -13,6 +13,8 @@ import 'package:notes_app/views/note_editor_view.dart';
 import 'package:notes_app/views/widgets/note_theme_background.dart';
 import 'package:notes_app/views/widgets/theme_picker.dart';
 
+import 'fake_notification_service.dart';
+
 void main() {
   late Box<NoteModel> notesBox;
 
@@ -38,7 +40,9 @@ void main() {
   }
 
   Future<void> openNewNote(WidgetTester tester) async {
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
   }
@@ -49,7 +53,9 @@ void main() {
       subTitle: 'milk',
       date: '01-12-2026',
     ));
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
     await tester.tap(find.text('Shopping'));
     await tester.pumpAndSettle();
   }

@@ -7,9 +7,27 @@ import 'package:notes_app/cubits/tasks_cubit/tasks_cubit.dart';
 import 'package:notes_app/models/sub_task_model.dart';
 import 'package:notes_app/models/task_model.dart';
 
+import 'fake_notification_service.dart';
+
+/// Writes a task like the app did before reminders: 3 fields only.
+class OldTaskModelAdapter extends TaskModelAdapter {
+  @override
+  void write(BinaryWriter writer, TaskModel obj) {
+    writer
+      ..writeByte(3)
+      ..writeByte(0)
+      ..write(obj.title)
+      ..writeByte(1)
+      ..write(obj.isDone)
+      ..writeByte(2)
+      ..write(obj.subTasks);
+  }
+}
+
 void main() {
   late Directory tempDir;
   late TasksCubit cubit;
+  late FakeNotificationService notifications;
 
   setUpAll(() {
     Hive.registerAdapter(TaskModelAdapter());
@@ -20,7 +38,8 @@ void main() {
     tempDir = await Directory.systemTemp.createTemp('tasks_cubit_test');
     Hive.init(tempDir.path);
     await Hive.openBox<TaskModel>(kTasksBox);
-    cubit = TasksCubit()..fetchAllTasks();
+    notifications = FakeNotificationService();
+    cubit = TasksCubit(notifications)..fetchAllTasks();
   });
 
   tearDown(() async {
@@ -186,6 +205,234 @@ void main() {
       await cubit.toggleTask(task);
       await cubit.updateTask(task, title: 'Shopping', subTasks: []);
       expect(task.isDone, isTrue);
+    });
+  });
+
+  group('reminders', () {
+    late DateTime future;
+    late DateTime past;
+    late List<String> messages;
+
+    setUp(() {
+      final now = DateTime.now();
+      // Without seconds, like the time picker.
+      future = DateTime(now.year, now.month, now.day + 1, 18, 30);
+      past = DateTime(now.year, now.month, now.day - 1, 18, 30);
+      messages = [];
+      cubit.stream.listen((state) {
+        if (state is TasksReminderProblem) messages.add(state.message);
+      });
+    });
+
+    Future<TaskModel> addReminder(
+      DateTime reminder, {
+      List<String> subTasks = const [],
+    }) async {
+      await cubit.addTask(
+        title: 'Gym',
+        subTasks: [for (final text in subTasks) SubTaskModel(title: text)],
+        reminder: reminder,
+      );
+      return cubit.tasks!.first;
+    }
+
+    /// Adds a task whose reminder time passed after it was saved.
+    Future<TaskModel> addOverdueTask() async {
+      await Hive.box<TaskModel>(kTasksBox)
+          .add(TaskModel(title: 'Gym', subTasks: [], reminder: past));
+      cubit.fetchAllTasks();
+      return cubit.tasks!.first;
+    }
+
+    test('the reminder is saved and scheduled with the key of the task',
+        () async {
+      final task = await addReminder(future);
+      expect(notifications.scheduled, {task.key: future});
+      expect(messages, isEmpty);
+
+      await restart();
+      expect(cubit.tasks!.single.reminder, future);
+    });
+
+    test('an old task without the new field opens with no reminder', () async {
+      Hive.registerAdapter(OldTaskModelAdapter(), override: true);
+      await addTask('Old', ['milk']);
+      await Hive.box<TaskModel>(kTasksBox).close();
+      Hive.registerAdapter(TaskModelAdapter(), override: true);
+      await Hive.openBox<TaskModel>(kTasksBox);
+      cubit.fetchAllTasks();
+
+      final task = cubit.tasks!.single;
+      expect(task.title, 'Old');
+      expect(task.subTasks.single.title, 'milk');
+      expect(task.reminder, isNull);
+
+      // It can also get a reminder now.
+      await cubit.updateTask(task,
+          title: 'Old', subTasks: task.subTasks, reminder: future);
+      await restart();
+      expect(cubit.tasks!.single.reminder, future);
+    });
+
+    test('a task without a reminder never asks for the permission', () async {
+      final task = await addTask('Gym', []);
+      await cubit.toggleTask(task);
+      await cubit.toggleTask(task);
+      expect(notifications.permissionRequests, 0);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('the task is in Hive before the permission question', () async {
+      int? savedTasks;
+      notifications.onRequestPermission =
+          () => savedTasks = Hive.box<TaskModel>(kTasksBox).length;
+      await addReminder(future);
+      expect(savedTasks, 1);
+    });
+
+    test('nothing is scheduled when Hive fails', () async {
+      await Hive.box<TaskModel>(kTasksBox).close();
+      final isSaved =
+          await cubit.addTask(title: 'Gym', subTasks: [], reminder: future);
+      expect(isSaved, isFalse);
+      expect(notifications.permissionRequests, 0);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('completing a task cancels it, and the time stays saved', () async {
+      final task = await addReminder(future);
+      await cubit.toggleTask(task);
+      expect(notifications.scheduled, isEmpty);
+      expect(task.reminder, future);
+
+      await cubit.toggleTask(task);
+      expect(notifications.scheduled, {task.key: future});
+    });
+
+    test('the last subtask cancels it, and unchecking brings it back',
+        () async {
+      final task = await addReminder(future, subTasks: ['milk', 'bread']);
+
+      await cubit.toggleSubTask(task, task.subTasks[0]);
+      expect(notifications.scheduled, {task.key: future});
+
+      await cubit.toggleSubTask(task, task.subTasks[1]);
+      expect(notifications.scheduled, isEmpty);
+
+      await cubit.toggleSubTask(task, task.subTasks[1]);
+      expect(notifications.scheduled, {task.key: future});
+    });
+
+    test('a task that is active again after its time is not scheduled',
+        () async {
+      final task = await addOverdueTask();
+      await cubit.toggleTask(task);
+      await cubit.toggleTask(task);
+      expect(task.isDone, isFalse);
+      expect(notifications.scheduled, isEmpty);
+      expect(messages, isEmpty);
+    });
+
+    test('changing the time or the title replaces the notification', () async {
+      final task = await addReminder(future);
+      final later = future.add(const Duration(hours: 1));
+      await cubit.updateTask(task,
+          title: 'Pool', subTasks: [], reminder: later);
+      expect(notifications.scheduled, {task.key: later});
+      expect(notifications.titles[task.key], 'Pool');
+    });
+
+    test('removing the reminder cancels it', () async {
+      final task = await addReminder(future);
+      await cubit.updateTask(task, title: 'Gym', subTasks: []);
+      expect(task.reminder, isNull);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('deleting cancels the notification while the task is still in Hive',
+        () async {
+      final task = await addReminder(future);
+      bool? wasInBox;
+      notifications.onCancel = () => wasInBox = task.isInBox;
+
+      expect(await cubit.deleteTask(task), isTrue);
+      expect(wasInBox, isTrue);
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('the notification comes back when Hive cannot delete', () async {
+      final task = await addReminder(future);
+      final id = task.key;
+      await Hive.box<TaskModel>(kTasksBox).close();
+      expect(await cubit.deleteTask(task), isFalse);
+      expect(notifications.scheduled, {id: future});
+    });
+
+    test('denied permission: the task is saved and scheduled, with a message',
+        () async {
+      notifications.isAllowed = false;
+      final task = await addReminder(future);
+      await pumpEventQueue();
+      expect(task.reminder, future);
+      expect(notifications.scheduled, {task.key: future});
+      expect(messages, [
+        'Task saved. Turn on notifications in phone settings to get reminders.',
+      ]);
+    });
+
+    test('failed scheduling: the task is saved, with a message', () async {
+      notifications.canSchedule = false;
+      final task = await addReminder(future);
+      await pumpEventQueue();
+      expect(task.reminder, future);
+      expect(messages, ['Task saved, but the reminder could not be set.']);
+    });
+
+    test('failed scheduling of a new time does not leave the old one',
+        () async {
+      final task = await addReminder(future);
+      notifications.canSchedule = false;
+      await cubit.updateTask(task,
+          title: 'Gym',
+          subTasks: [],
+          reminder: future.add(const Duration(hours: 1)));
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('a chosen time that passed before saving shows a message', () async {
+      final task = await addReminder(past);
+      await pumpEventQueue();
+      expect(task.reminder, past);
+      expect(notifications.scheduled, isEmpty);
+      expect(notifications.permissionRequests, 0);
+      expect(messages, ['Task saved, but the reminder time has passed.']);
+    });
+
+    test('editing an overdue task shows no message', () async {
+      final task = await addOverdueTask();
+      await cubit.updateTask(task,
+          title: 'Gym edited', subTasks: [], reminder: past);
+      await pumpEventQueue();
+      expect(task.title, 'Gym edited');
+      expect(task.reminder, past);
+      expect(messages, isEmpty);
+    });
+
+    test('opening the app schedules only the active future reminders',
+        () async {
+      final active = await addReminder(future);
+      final completed = await addReminder(future);
+      await cubit.toggleTask(completed);
+      await addOverdueTask();
+      await addTask('No reminder', []);
+
+      // A new service is empty, like Android after Force stop.
+      final newNotifications = FakeNotificationService();
+      final newCubit = TasksCubit(newNotifications);
+      await newCubit.rescheduleReminders();
+      expect(newNotifications.scheduled, {active.key: future});
+      expect(newNotifications.permissionRequests, 0);
+      await newCubit.close();
     });
   });
 }

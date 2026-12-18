@@ -9,6 +9,8 @@ import 'package:notes_app/models/sub_task_model.dart';
 import 'package:notes_app/models/task_model.dart';
 import 'package:notes_app/views/widgets/task_item.dart';
 
+import 'fake_notification_service.dart';
+
 void main() {
   late Box<NoteModel> notesBox;
   late Box<TaskModel> tasksBox;
@@ -49,7 +51,9 @@ void main() {
   }
 
   Future<void> openTasks(WidgetTester tester) async {
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
     await openScreen(tester, 'Tasks');
   }
 
@@ -212,7 +216,9 @@ void main() {
           NoteModel(title: 'note $i', subTitle: '', date: '18-12-2026'),
         );
       }
-      await tester.pumpWidget(const NotesApp());
+      await tester.pumpWidget(
+        NotesApp(notificationService: FakeNotificationService()),
+      );
       await tester.enterText(find.byType(TextField), 'note');
       await tester.pumpAndSettle();
       expect(tester.testTextInput.isVisible, isTrue);

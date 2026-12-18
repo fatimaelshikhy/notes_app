@@ -23,20 +23,26 @@ void main() async {
   await Hive.openBox<NoteModel>(kNotesBox);
   await Hive.openBox<TaskModel>(kTasksBox);
 
-  await NotificationService().init();
+  final notificationService = NotificationService();
+  await notificationService.init();
 
-  runApp(const NotesApp());
+  runApp(NotesApp(notificationService: notificationService));
 }
 
 class NotesApp extends StatelessWidget {
-  const NotesApp({super.key});
+  const NotesApp({super.key, required this.notificationService});
+
+  final NotificationService notificationService;
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => NotesCubit()),
-        BlocProvider(create: (context) => TasksCubit()),
+        BlocProvider(
+          create: (context) =>
+              TasksCubit(notificationService)..rescheduleReminders(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

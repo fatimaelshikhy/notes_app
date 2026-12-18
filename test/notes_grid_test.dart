@@ -11,6 +11,8 @@ import 'package:notes_app/models/task_model.dart';
 import 'package:notes_app/views/widgets/note_item.dart';
 import 'package:notes_app/views/widgets/note_theme_background.dart';
 
+import 'fake_notification_service.dart';
+
 void main() {
   late Box<NoteModel> notesBox;
 
@@ -69,7 +71,9 @@ void main() {
       (tester) async {
     await addNote('Rose note', themeId: 'rose');
     await addNote('Sky note', themeId: 'sky');
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
 
     final left = tester.getTopLeft(cardOf('Sky note'));
     final right = tester.getTopLeft(cardOf('Rose note'));
@@ -91,7 +95,9 @@ void main() {
   testWidgets('a note without content shows No text', (tester) async {
     await addNote('Title only', subTitle: ' ');
     await addNote('', subTitle: 'محتوى بس');
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
 
     expect(find.text('No text'), findsOneWidget);
     expect(tester.widget<Text>(find.text('محتوى بس')).textDirection,
@@ -100,7 +106,9 @@ void main() {
 
   testWidgets('long press deletes only after confirming', (tester) async {
     await addNote('Old');
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
 
     await tester.longPress(find.text('Old'));
     await tester.pumpAndSettle();
@@ -125,7 +133,9 @@ void main() {
     for (var i = 0; i < 10; i++) {
       await addNote('note $i');
     }
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
     await tester.enterText(find.byType(TextField), 'note');
     await tester.pump();
     expect(tester.takeException(), isNull);
@@ -145,14 +155,18 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await addNote('A very long title for a small card', subTitle: 'text ' * 40);
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('the keyboard stays closed after returning from a note',
       (tester) async {
     await addNote('Shopping');
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
     await tester.showKeyboard(find.byType(TextField));
     await tester.enterText(find.byType(TextField), 'shop');
     await tester.pump();

@@ -9,6 +9,8 @@ import 'package:notes_app/main.dart';
 import 'package:notes_app/models/note_model.dart';
 import 'package:notes_app/models/task_model.dart';
 
+import 'fake_notification_service.dart';
+
 NoteModel buildNote(String title, String subTitle) {
   return NoteModel(title: title, subTitle: subTitle, date: '18-12-2026');
 }
@@ -117,7 +119,9 @@ void main() {
 
     testWidgets('filters while typing, and clear brings all notes back',
         (tester) async {
-      await tester.pumpWidget(const NotesApp());
+      await tester.pumpWidget(
+        NotesApp(notificationService: FakeNotificationService()),
+      );
       expect(find.text('Shopping'), findsOneWidget);
       expect(find.byIcon(Icons.close), findsNothing);
 
@@ -135,7 +139,9 @@ void main() {
     });
 
     testWidgets('shows a message when nothing matches', (tester) async {
-      await tester.pumpWidget(const NotesApp());
+      await tester.pumpWidget(
+        NotesApp(notificationService: FakeNotificationService()),
+      );
       await tester.enterText(find.byType(TextField), 'xyz');
       await tester.pump();
 
@@ -145,7 +151,9 @@ void main() {
 
     testWidgets('Arabic search text is written from right to left',
         (tester) async {
-      await tester.pumpWidget(const NotesApp());
+      await tester.pumpWidget(
+        NotesApp(notificationService: FakeNotificationService()),
+      );
       await tester.enterText(find.byType(TextField), 'احمد');
       await tester.pump();
 
@@ -160,7 +168,9 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(const NotesApp());
+      await tester.pumpWidget(
+        NotesApp(notificationService: FakeNotificationService()),
+      );
       await tester.pumpAndSettle();
 
       // The keyboard starts at 800 - 300 = 500.
@@ -175,7 +185,9 @@ void main() {
     setUp(() => notesBox.clear());
 
     testWidgets('shows a different message', (tester) async {
-      await tester.pumpWidget(const NotesApp());
+      await tester.pumpWidget(
+        NotesApp(notificationService: FakeNotificationService()),
+      );
 
       expect(find.text('No notes yet'), findsOneWidget);
       expect(find.text('No notes found'), findsNothing);

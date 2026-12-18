@@ -8,6 +8,8 @@ import 'package:notes_app/main.dart';
 import 'package:notes_app/models/note_model.dart';
 import 'package:notes_app/models/task_model.dart';
 
+import 'fake_notification_service.dart';
+
 void main() {
   late Directory tempDir;
 
@@ -27,7 +29,9 @@ void main() {
 
   testWidgets('Notes screen shows title and add button',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
 
     // The screen title, and the label in the bottom bar.
     expect(find.text('Notes'), findsNWidgets(2));
@@ -35,7 +39,9 @@ void main() {
   });
 
   testWidgets('The app and its dialogs use neutral colors', (tester) async {
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
 
     final context = tester.element(find.byType(NavigationBar));
     final colors = Theme.of(context).colorScheme;
@@ -54,7 +60,9 @@ void main() {
 
   testWidgets('Tapping add opens an empty note editor',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
 
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();

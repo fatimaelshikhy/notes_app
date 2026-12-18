@@ -10,6 +10,8 @@ import 'package:notes_app/models/task_model.dart';
 import 'package:notes_app/views/widgets/sub_task_field.dart';
 import 'package:notes_app/views/widgets/task_sheet.dart';
 
+import 'fake_notification_service.dart';
+
 void main() {
   late Box<TaskModel> tasksBox;
 
@@ -49,7 +51,9 @@ void main() {
       .hasFocus;
 
   Future<void> openTasks(WidgetTester tester) async {
-    await tester.pumpWidget(const NotesApp());
+    await tester.pumpWidget(
+      NotesApp(notificationService: FakeNotificationService()),
+    );
     await tester.tap(find.byIcon(Icons.check_box_outlined));
     await tester.pumpAndSettle();
   }

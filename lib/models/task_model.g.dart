@@ -20,19 +20,22 @@ class TaskModelAdapter extends TypeAdapter<TaskModel> {
       title: fields[0] as String,
       isDone: fields[1] as bool,
       subTasks: (fields[2] as List).cast<SubTaskModel>(),
+      reminder: fields[3] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, TaskModel obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(4)
       ..writeByte(0)
       ..write(obj.title)
       ..writeByte(1)
       ..write(obj.isDone)
       ..writeByte(2)
-      ..write(obj.subTasks);
+      ..write(obj.subTasks)
+      ..writeByte(3)
+      ..write(obj.reminder);
   }
 
   @override
