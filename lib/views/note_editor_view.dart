@@ -155,7 +155,16 @@ class _NoteEditorViewState extends State<NoteEditorView> {
             appBar: buildAppBar(),
             body: Column(
               children: [
-                Expanded(child: buildWritingArea()),
+                Expanded(
+                  // kPrimaryColor is too faint on the light themes.
+                  child: TextSelectionTheme(
+                    data: TextSelectionThemeData(
+                      selectionColor: theme.textColor.withValues(alpha: .25),
+                      selectionHandleColor: theme.textColor,
+                    ),
+                    child: buildWritingArea(),
+                  ),
+                ),
                 if (isPickerOpen)
                   ThemePicker(
                     selectedTheme: theme,

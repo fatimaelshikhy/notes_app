@@ -37,8 +37,23 @@ class NotesApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Poppins'),
+        theme: buildTheme(),
         home: const HomeView(),
+      ),
+    );
+  }
+
+  ThemeData buildTheme() {
+    return ThemeData(
+      fontFamily: 'Poppins',
+      // The default dark colors of Flutter are slightly purple.
+      colorScheme: const ColorScheme.dark(
+        primary: kPrimaryColor,
+        secondary: kPrimaryColor,
+        surface: kBackgroundColor,
+        surfaceContainerHigh: kSurfaceColor,
+        onSurface: Color(0xffE6E6E6),
+        onSurfaceVariant: Color(0xffC8C8C8),
       ),
     );
   }

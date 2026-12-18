@@ -34,6 +34,24 @@ void main() {
     expect(find.byIcon(Icons.add), findsOneWidget);
   });
 
+  testWidgets('The app and its dialogs use neutral colors', (tester) async {
+    await tester.pumpWidget(const NotesApp());
+
+    final context = tester.element(find.byType(NavigationBar));
+    final colors = Theme.of(context).colorScheme;
+    expect(Theme.of(context).scaffoldBackgroundColor, kBackgroundColor);
+    expect(colors.primary, kPrimaryColor);
+    // Neutral means that red, green and blue are equal.
+    for (final color in [
+      colors.surface,
+      colors.surfaceContainerHigh,
+      colors.onSurface,
+      colors.onSurfaceVariant,
+    ]) {
+      expect({color.r, color.g, color.b}.length, 1);
+    }
+  });
+
   testWidgets('Tapping add opens an empty note editor',
       (WidgetTester tester) async {
     await tester.pumpWidget(const NotesApp());
