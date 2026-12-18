@@ -87,3 +87,4 @@ These documents are in Arabic.
 - [Change log](docs/CHANGES.md)
 - [Report notes](docs/REPORT_NOTES.md)
 - [Questions and answers](docs/QUESTIONS.md)
+- [Manual test list](docs/TEST_LIST.md)
